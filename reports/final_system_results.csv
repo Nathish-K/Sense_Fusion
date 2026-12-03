@@ -1,0 +1,4 @@
+Scenario,Total Decisions,False Rejection (%),Fault Recall (%),Fault Reconstruction Rate (%),Unavailable (%),Interval Coverage (%)
+Clean,6000,0.35000000000000003,,,0.0,
+Multiple Faults,6000,2.0961538461538463,95.125,95.125,0.0,87.1222076215506
+Single Fault,6000,1.2321428571428572,88.75,88.75,0.0,94.08450704225352

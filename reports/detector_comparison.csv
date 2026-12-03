@@ -1,0 +1,6 @@
+Sensor,Old False Rejection (%),New False Rejection (%)
+temperature,10.416666666666668,0.9166666666666666
+vibration,65.25,0.0
+pressure,11.166666666666666,0.0
+flow,8.833333333333334,0.0
+motor_power,21.083333333333336,0.0
