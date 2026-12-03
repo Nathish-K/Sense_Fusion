@@ -1,0 +1,76 @@
+Sensor,Available Sensors,Active Count,Model,Calibration MAE,Uncertainty,Beats Baseline
+temperature,vibration,1,adaptive,2.0664170917196154,4.3347225483446294,True
+temperature,pressure,1,adaptive,3.3667028250037765,6.103464726845523,True
+temperature,flow,1,adaptive,9.53140178247712,13.802521130514563,True
+temperature,motor_power,1,adaptive,4.102738017234593,7.851233126415622,True
+temperature,"vibration, pressure",2,adaptive,1.2882364064030272,2.901472549254919,True
+temperature,"vibration, flow",2,adaptive,3.625511753867349,7.205408536792973,True
+temperature,"vibration, motor_power",2,adaptive,1.2491879879101586,2.450391344621778,True
+temperature,"pressure, flow",2,adaptive,4.1458805319036,7.276947375297837,True
+temperature,"pressure, motor_power",2,adaptive,1.5921741355634362,3.4447305558035595,True
+temperature,"flow, motor_power",2,adaptive,4.882368297557534,9.520464084449792,True
+temperature,"vibration, pressure, flow",3,adaptive,2.717268888273357,4.884315181079373,True
+temperature,"vibration, pressure, motor_power",3,adaptive,0.8804587507638918,1.8295316518951807,True
+temperature,"vibration, flow, motor_power",3,adaptive,2.4087519105585327,4.857639161024451,True
+temperature,"pressure, flow, motor_power",3,adaptive,3.220806041912335,6.00952711860986,True
+temperature,"vibration, pressure, flow, motor_power",4,dedicated,2.5786442827237948,6.101180066980611,True
+vibration,temperature,1,adaptive,0.02575558454932467,0.04312131981237932,True
+vibration,pressure,1,adaptive,0.050122178619937285,0.06995314097148686,True
+vibration,flow,1,adaptive,0.0749291015908349,0.11826890455777017,True
+vibration,motor_power,1,adaptive,0.057898970630677296,0.08287906760899377,True
+vibration,"temperature, pressure",2,adaptive,0.02508179012832039,0.0437769737997139,True
+vibration,"temperature, flow",2,adaptive,0.03115841448986765,0.05461163470253971,True
+vibration,"temperature, motor_power",2,adaptive,0.034074778944031985,0.054230544248130674,True
+vibration,"pressure, flow",2,adaptive,0.04985729039079689,0.07664429672439621,True
+vibration,"pressure, motor_power",2,adaptive,0.04559072369335445,0.06558438044496606,True
+vibration,"flow, motor_power",2,adaptive,0.055279766765346475,0.08690919544352582,True
+vibration,"temperature, pressure, flow",3,adaptive,0.027863552852604338,0.0489685776675044,True
+vibration,"temperature, pressure, motor_power",3,adaptive,0.03222545817296913,0.05134679557040234,True
+vibration,"temperature, flow, motor_power",3,adaptive,0.036548285560747365,0.05912510192981657,True
+vibration,"pressure, flow, motor_power",3,adaptive,0.04699127726284041,0.07355539892288276,True
+vibration,"temperature, pressure, flow, motor_power",4,dedicated,0.024838533842406293,0.03972875936978826,True
+pressure,temperature,1,adaptive,0.5196804835924165,0.9605617178567059,True
+pressure,vibration,1,adaptive,1.0266807798776476,1.80876703920228,True
+pressure,flow,1,adaptive,2.1951015630427464,3.3610668219846787,True
+pressure,motor_power,1,adaptive,0.7321529324221367,1.6250119662745703,True
+pressure,"temperature, vibration",2,adaptive,0.5538331146807353,0.8921329530885771,True
+pressure,"temperature, flow",2,adaptive,0.45420426912827555,0.8568200256873126,True
+pressure,"temperature, motor_power",2,adaptive,0.6435948457327096,1.8006364481497883,True
+pressure,"vibration, flow",2,adaptive,1.1117633103693998,2.07178327576878,True
+pressure,"vibration, motor_power",2,adaptive,0.7377421191254729,1.9695520725899485,True
+pressure,"flow, motor_power",2,adaptive,0.5650828345427045,1.2240322537057295,True
+pressure,"temperature, vibration, flow",3,adaptive,0.38980722649690935,0.8315412285832053,True
+pressure,"temperature, vibration, motor_power",3,adaptive,0.6807565873721173,1.7633987684831425,True
+pressure,"temperature, flow, motor_power",3,adaptive,0.49027261287631146,1.3737911509467153,True
+pressure,"vibration, flow, motor_power",3,adaptive,0.5671573864164713,1.564000657989368,True
+pressure,"temperature, vibration, flow, motor_power",4,adaptive,0.5289840694079602,1.420624354886911,True
+flow,temperature,1,adaptive,0.19181169042244448,0.30768178607299657,True
+flow,vibration,1,adaptive,0.184494851759056,0.27268041418971745,True
+flow,pressure,1,adaptive,0.13041089607980785,0.25844717102247916,True
+flow,motor_power,1,adaptive,0.1396372372464223,0.21532130908507874,False
+flow,"temperature, vibration",2,adaptive,0.21919790020576135,0.365816952517366,True
+flow,"temperature, pressure",2,adaptive,0.16388362213185992,0.3436551745062433,True
+flow,"temperature, motor_power",2,adaptive,0.18012549398276456,0.31151999823038423,True
+flow,"vibration, pressure",2,adaptive,0.15937985937188048,0.33123741570765386,True
+flow,"vibration, motor_power",2,adaptive,0.17091140967096619,0.27416465261964706,True
+flow,"pressure, motor_power",2,adaptive,0.14264468332866248,0.258778215909814,True
+flow,"temperature, vibration, pressure",3,adaptive,0.1915401112141716,0.3831405778633412,True
+flow,"temperature, vibration, motor_power",3,adaptive,0.19911244276547152,0.3571413812141735,True
+flow,"temperature, pressure, motor_power",3,adaptive,0.17282582829304194,0.3400354140222843,True
+flow,"vibration, pressure, motor_power",3,adaptive,0.1688757050854162,0.32725304649723785,True
+flow,"temperature, vibration, pressure, motor_power",4,dedicated,0.16214792216578808,0.34097881872553515,True
+motor_power,temperature,1,adaptive,18.42798287325351,34.77448478605629,True
+motor_power,vibration,1,adaptive,37.7109417887159,62.88938125262166,True
+motor_power,pressure,1,adaptive,34.10054463313304,59.23523689749436,True
+motor_power,flow,1,adaptive,85.3568041069341,128.89470486255686,True
+motor_power,"temperature, vibration",2,adaptive,13.647926999033075,24.241789660497034,True
+motor_power,"temperature, pressure",2,adaptive,19.089455540000273,37.93758282232375,True
+motor_power,"temperature, flow",2,adaptive,21.697753018937433,41.75927442147213,True
+motor_power,"vibration, pressure",2,adaptive,22.153717151685253,43.840456318490396,True
+motor_power,"vibration, flow",2,adaptive,44.24145558149688,87.60529472756753,True
+motor_power,"pressure, flow",2,adaptive,34.41957053899425,62.07268686332009,True
+motor_power,"temperature, vibration, pressure",3,adaptive,18.959003194029556,36.13326903859206,True
+motor_power,"temperature, vibration, flow",3,adaptive,16.855538119058178,33.20516105471643,True
+motor_power,"temperature, pressure, flow",3,adaptive,21.556370235457642,43.013775447198896,True
+motor_power,"vibration, pressure, flow",3,adaptive,27.119890287609376,50.419602080979985,True
+motor_power,"temperature, vibration, pressure, flow",4,dedicated,16.592486222178334,31.071760277525755,True
