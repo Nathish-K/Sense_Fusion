@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+dataset/raw/
+dataset/processed/
+models/
+.env
+*.pyc
+node_modules/
