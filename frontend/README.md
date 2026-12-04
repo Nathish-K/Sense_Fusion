@@ -39,6 +39,15 @@ Click **Run guided demo**. It resets the selected recording cycle, enables groun
 
 The sequence is driven by recording sample index rather than wall-clock time. The engine decides actual statuses, support sensors, intervals and alerts; the demo never fabricates outputs. Do not use other API clients or run backend tests simultaneously because the backend has a single shared session. If a request fails, reset the cycle before restarting the demo.
 
+## Overview and Presentation Mode
+
+- System Overview presents overall health, all five sensor decisions, observed/inferred/unavailable counts, availability, Python processing latency, critical alerts, the live information-flow diagram, a compact sensor graph and page shortcuts.
+- The flow diagram distinguishes reported measurement status from simulated network delivery. Highlighted support sensors come from the selected output's API-reported reconstruction inputs. The short system explanation is deterministic and uses current API decisions, alerts and recovery events.
+- **Presentation Mode** is available from the global navigation on every page. It uses the same shared live replay, alerts, measurements, historical recorder and selected cycle. Entering or leaving the layout does not reset, step, pause or otherwise change the simulation.
+- The presentation view includes the current replay/demo stage, accessible replay controls, five sensor cards, reconstruction graph, raw-versus-fused comparison, live fusion evidence, operator alerts and optional technical details. **Run guided demo** and **Reset cycle** perform their existing state-changing actions only after the presenter selects them.
+- **Enter Fullscreen** requests the browser Fullscreen API. If it is unsupported or denied, the presentation remains usable in the current window. Escape exits an active tour, learning dialog or presentation/fullscreen mode.
+- State-change highlights are limited to actual sensor status, recovery and supporting-input changes; reduced-motion preferences disable animations.
+
 ## New features
 
 - Live fusion map highlights only supports reported by the engine for the selected sensor.

@@ -34,7 +34,9 @@ const LEARN_CONCEPTS = [
   {title:'Adaptive sensor fusion',body:'When a sensor is missing, SenseFusion can combine other eligible sensor signals to estimate it. The supporting-sensor map shows which inputs were actually used.',term:'An inferred value is not recycled as an observed input.'},
   {title:'Network health and latency',body:'Packet loss, transmission delay and jitter describe simulated communication. Python processing latency measures the backend calculation and is a separate quantity.',term:'This dashboard replays recorded data with simulated network conditions; it is not connected to physical plant hardware.'},
   {title:'Alerts, recovery and evaluation',body:'Alerts and recovery events come from the live simulation. Recommendations suggest troubleshooting steps, not confirmed causes. Offline benchmarks and live replay metrics are reported separately.',term:'The guided demo replays a fixed sequence; its measurements and decisions still come from the API.'},
-  {title:'Understanding Incident Replay',body:'Imagine a factory sensor stops working while the operator is away. When they return, everything may look normal again. Incident Replay is like a flight recorder: it stores what SenseFusion saw, how it responded and when recovery was reported.',term:'Choose an incident to move through its recorded samples. Estimates and uncertainty are saved as they were reported; recorded evaluation truth was not available to the model. Reports support investigation, but do not prove a physical root cause.'}
+  {title:'Understanding Incident Replay',body:'Imagine a factory sensor stops working while the operator is away. When they return, everything may look normal again. Incident Replay is like a flight recorder: it stores what SenseFusion saw, how it responded and when recovery was reported.',term:'Choose an incident to move through its recorded samples. Estimates and uncertainty are saved as they were reported; recorded evaluation truth was not available to the model. Reports support investigation, but do not prove a physical root cause.'},
+  {title:'Following information through SenseFusion',body:'Measurements travel from sensors through a simulated network. The system checks reliability, then either reports an observed value, reconstructs a missing value from supporting sensors or marks it unavailable.',term:'The live flow diagram shows the API-reported state of each stage; it does not invent a sensor reading.'},
+  {title:'Presenting SenseFusion',body:'Presentation Mode arranges the existing replay, sensor cards, reconstruction graph, fusion evidence and alerts for an audience. It uses the same live state as the rest of the dashboard.',term:'Entering or leaving presentation changes only the layout. Start the guided demonstration only when you choose to run its existing reset-and-replay sequence.'}
 ];
 const PRODUCT_TOUR = [
   {page:'overview',target:'api-status',title:'API connection',what:'This indicator reports whether the dashboard can reach the SenseFusion API.',why:'Live sensor values and controls depend on that connection.',how:'Check for “API ONLINE” before starting a replay; reconnect using the error banner if a request fails.'},
@@ -50,7 +52,21 @@ const PRODUCT_TOUR = [
   {page:'overview',target:'unavailable-count',title:'Intelligent abstention',what:'Unavailable means the system did not return a value when it lacked enough trustworthy evidence.',why:'Abstaining avoids presenting an unsupported estimate as reliable.',how:'Compare this count with observed and inferred outputs; unavailable is not the same as a confirmed machine fault.'},
   {page:'overview',target:'overview-live-graph',title:'Compact live graph',what:'This small graph previews the selected sensor’s recent replay history.',why:'It gives the overview page a quick visual trend without replacing the detailed view.',how:'Open Sensor Intelligence for the full graph, uncertainty band and evaluation options.'},
   {page:'overview',target:'overview-quick-access',title:'Quick access',what:'These shortcuts open the five other monitoring workspaces.',why:'They make common page changes quick without using the sidebar.',how:'Choose a workspace shortcut; the shared replay state continues across pages.'},
+  {page:'overview',target:'live-system-visualization',title:'Live information flow',what:'This diagram follows sensor measurements through communication, reliability checks, fusion and monitoring output.',why:'It shows where a missing or degraded reading changes how the system responds.',how:'Select a sensor to inspect its current route. Colors and labels separately describe measurement status and network delivery.'},
+  {page:'overview',target:'system-explanation',title:'Current system explanation',what:'This short summary is assembled from the latest API decisions, alerts and recovery events.',why:'It gives operators and judges a quick explanation without inventing a root cause.',how:'Read it with the sensor and network evidence; it updates only when live samples change.'},
   {page:'overview',target:'critical-alerts',title:'Critical alerts',what:'The global indicator summarizes whether a critical alert is active.',why:'It keeps urgent operator information visible while you move between pages.',how:'Select it to open Operator Intelligence and review the reported alert details.'},
+  {page:'overview',target:'presentation-mode',title:'Presentation Mode',what:'This control opens a presentation-friendly view of the existing live simulation.',why:'It brings sensor outputs, the current response, fusion evidence and alerts together for an audience.',how:'Enter or exit the layout without resetting replay. Start the guided demo only when you want to run its existing sequence.'},
+  {page:'overview',target:'presentation-stage',title:'Presentation stage and progress',what:'The stage and progress bar follow the current demo sample when automation is running.',why:'They help the presenter explain what is happening and what comes next.',how:'When no demo is running, the view identifies the current replay as manual instead of pretending a demo stage is active.',requiresPresentation:true},
+  {page:'overview',target:'presentation-health',title:'Presentation system health',what:'This prominent status reflects the same health and alert state as System Overview.',why:'An audience can see the current condition without reading secondary telemetry.',how:'Use it with the live explanation; it is not a safety certification.',requiresPresentation:true},
+  {page:'overview',target:'presentation-sensors',title:'Presentation sensor cards',what:'These larger cards show all five live measurement decisions, reliability and network delivery.',why:'They make observed, AI-inferred and unavailable values readable on a projector.',how:'Choose a sensor card to update the live graph and comparison without advancing replay.',requiresPresentation:true},
+  {page:'overview',target:'presentation-reconstruction',title:'Presentation reconstruction graph',what:'This graph plots the selected sensor’s actual replay history and any reported interval.',why:'It makes estimates and uncertainty visible instead of hiding them in a table.',how:'Use the controls to pause or step only when you choose; the tour will not operate replay.',requiresPresentation:true},
+  {page:'overview',target:'presentation-fusion',title:'Presentation fusion evidence',what:'Highlighted connections come from the selected output’s reported supporting_sensors.',why:'The diagram explains which inputs contributed to a reconstruction.',how:'Follow only the highlighted supports. No connection is shown as evidence unless the API reports it.',requiresPresentation:true},
+  {page:'overview',target:'presentation-comparison',title:'Presentation comparison',what:'This panel compares raw sensor availability with observed or inferred SenseFusion outputs.',why:'It explains the difference between receiving a packet and providing a usable output.',how:'Read the labels with the values; an inferred result is not verified accuracy.',requiresPresentation:true},
+  {page:'overview',target:'presentation-alerts',title:'Presentation operator alert',what:'The most important active system alert is shown alongside other alerts.',why:'The audience sees urgent conditions without losing access to sensor-specific details.',how:'Review the severity and recommendation as troubleshooting guidance, not a confirmed diagnosis.',requiresPresentation:true},
+  {page:'overview',target:'presentation-controls',title:'Presentation replay controls',what:'These controls reuse the existing start/pause, step, reset and guided-demo actions.',why:'A presenter can guide the audience through the same shared simulation.',how:'Run the demo or reset only when you intend to change the simulation. Entering presentation does neither.',requiresPresentation:true},
+  {page:'overview',target:'presentation-fullscreen',title:'Fullscreen control',what:'This button requests browser fullscreen for the presentation layout.',why:'Fullscreen removes browser chrome where the browser allows it.',how:'Choose Enter Fullscreen. If unsupported or denied, Presentation Mode remains available in the normal window.',requiresPresentation:true},
+  {page:'overview',target:'presentation-exit',title:'Exit Presentation Mode',what:'This control returns to the regular dashboard layout.',why:'The same live and historical state remains available after the presentation.',how:'Exit the layout at any time; this does not pause, reset or clear replay.',requiresPresentation:true},
+  {page:'overview',target:'presentation-technical-details',title:'Optional technical details',what:'Expandable details expose live evaluation and event context without crowding the main presentation.',why:'Judges can explore technical evidence when they want more depth.',how:'Expand the section to inspect it. The content is still sourced from the current API response.',requiresPresentation:true},
   {page:'sensors',target:'sensor-selection',title:'Sensor selection',what:'This selector and the sensor cards choose which sensor’s evidence is shown.',why:'Every sensor can have different reliability, reconstruction and history.',how:'Choose a sensor to update its graph, fusion map and controls; touring does not change your selection.'},
   {page:'sensors',target:'sensor-reliability',title:'Sensor reliability',what:'Reliability is the score reported for the selected sensor decision.',why:'It helps explain whether a value is trusted or suitable as supporting evidence.',how:'Compare the score with the status and support eligibility; do not treat it as a probability.'},
   {page:'sensors',target:'measurement-graph',title:'Measurement history',what:'The graph plots the selected sensor’s observed and inferred values over replay time.',why:'A history makes changes and recovery easier to inspect than a single reading.',how:'Use the global replay controls to add samples. This tour does not start or step the simulation.'},
@@ -166,12 +182,12 @@ function DemoPanel({demo,latest,status}) {
   const phase=DEMO.filter(p=>p.at<=t).at(-1);
   return <section className="panel demo-panel" aria-label="Automated demo timeline" data-tour="demo-timeline"><div className="panel-head"><div><div className="eyebrow">Guided walkthrough · 60 recorded seconds</div><h3>{demo?(status?.finished?'Demo complete':phase?.name||'Ready to begin'):'Automated demo'}</h3><p className="small">{demo?(phase?.detail||'Replay begins with normal monitoring.'):'Run a repeatable sequence of sensor and network failures using the real backend.'}</p></div><Tag kind={demo?'good':'muted'}>{demo?'DEMO MODE':'MANUAL MODE'}</Tag></div><div className="demo-timeline">{DEMO.map((p,i)=><div key={p.at} className={`demo-stage ${demo&&t>=p.at?'reached':''} ${demo&&phase?.at===p.at?'current':''}`}><span>{p.at}s</span><strong>{p.name}</strong></div>)}</div></section>
 }
-function FusionMap({latest,sensors,selected}) {
+function FusionMap({latest,sensors,selected,tourId='adaptive-fusion',supportChanged=false}) {
   const d=latest?.decisions.find(v=>v.sensor===selected);
   const supports=d?.status==='INFERRED'?(d.supporting_sensors||[]):[];
   const inputs=sensors.filter(s=>s.id!==selected);
   const target=sensors.find(s=>s.id===selected);
-  return <section className="panel fusion-panel" data-tour="adaptive-fusion"><div className="panel-head"><div><div className="eyebrow">Live model routing</div><h3>Sensor fusion map</h3></div><Tag kind={tone(d?.status)}>{statusLabel(d?.status)}</Tag></div><div className="fusion-diagram"><div className="fusion-inputs">{inputs.map(s=>{const q=latest?.decisions.find(x=>x.sensor===s.id);const active=supports.includes(s.id);return <div key={s.id} className={`fusion-input ${active?'used':''}`}><div><strong>{s.label}</strong><small>{!q?'Awaiting data':active?'Used in reconstruction':q.support_eligible?'Ready · not used':'Not eligible'}</small></div><span className={active?'good':'muted'}>{active?'●':'○'}</span></div>})}</div><svg className="fusion-wires" viewBox="0 0 70 156" preserveAspectRatio="none" aria-hidden="true">{inputs.map((s,i)=><path key={s.id} d={`M0 ${19.5+i*39} C35 ${19.5+i*39} 35 78 70 78`} className={supports.includes(s.id)?'wire active':'wire'}/>)}</svg><div className={`fusion-core ${tone(d?.status)}`}><div className="eyebrow">Fusion engine</div><strong>{d?.status==='INFERRED'?(d.model_type||'Adaptive') : d?.status==='OBSERVED'?'Direct':d?.status==='UNAVAILABLE'?'Abstain':'Idle'}</strong><small>{supports.length} active supports</small></div><div className="fusion-arrow">→</div><div className="fusion-target"><div className="eyebrow">{target?.label||'Selected sensor'}</div><strong className={tone(d?.status)}>{fmt(d?.value,selected==='vibration'?3:2)} <small>{target?.unit}</small></strong><small>{statusLabel(d?.status)}</small></div></div><p className="small">Only highlighted paths are actual reconstruction inputs. Inferred values are never recycled as observed support.</p></section>
+  return <section className="panel fusion-panel" data-tour={tourId}><div className="panel-head"><div><div className="eyebrow">Live model routing</div><h3>Sensor fusion map</h3></div><Tag kind={tone(d?.status)}>{statusLabel(d?.status)}</Tag></div><div className="fusion-diagram"><div className="fusion-inputs">{inputs.map(s=>{const q=latest?.decisions.find(x=>x.sensor===s.id);const active=supports.includes(s.id);return <div key={s.id} className={`fusion-input ${active?'used':''}`}><div><strong>{s.label}</strong><small>{!q?'Awaiting data':active?'Used in reconstruction':q.support_eligible?'Ready · not used':'Not eligible'}</small></div><span className={active?'good':'muted'}>{active?'●':'○'}</span></div>})}</div><svg className="fusion-wires" viewBox="0 0 70 156" preserveAspectRatio="none" aria-hidden="true">{inputs.map((s,i)=><path key={s.id} d={`M0 ${19.5+i*39} C35 ${19.5+i*39} 35 78 70 78`} className={supports.includes(s.id)?'wire active':'wire'}/>)}</svg><div className={`fusion-core ${tone(d?.status)} ${supportChanged?'engine-update':''}`}><div className="eyebrow">Fusion engine</div><strong>{d?.status==='INFERRED'?(d.model_type||'Adaptive') : d?.status==='OBSERVED'?'Direct':d?.status==='UNAVAILABLE'?'Abstain':'Idle'}</strong><small>{supports.length} active supports</small></div><div className="fusion-arrow">→</div><div className="fusion-target"><div className="eyebrow">{target?.label||'Selected sensor'}</div><strong className={tone(d?.status)}>{fmt(d?.value,selected==='vibration'?3:2)} <small>{target?.unit}</small></strong><small>{statusLabel(d?.status)}</small></div></div><p className="small">Only highlighted paths are actual reconstruction inputs. Inferred values are never recycled as observed support.</p></section>
 }
 function Comparison({latest,history,sensors,selected,tourId='raw-comparison'}) {
   const d=latest?.decisions.find(v=>v.sensor===selected),meta=sensors.find(s=>s.id===selected);
@@ -199,8 +215,143 @@ function NavIcon({name}) {
   return <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-function SensorCards({sensors,latest,selected,onSelect}) {
-  return <section className="sensor-grid" data-tour="overview-sensors">{sensors.map(s=>{const d=latest?.decisions.find(x=>x.sensor===s.id),n=latest?.network_metrics?.[s.id],r=latest?.recent_network?.[s.id];return <button key={s.id} className={`sensor ${selected===s.id?'selected':''} sensor-${tone(d?.status)}`} onClick={()=>onSelect(s.id)}><div className="sensor-top"><strong>{s.label}</strong><Tag kind={tone(d?.status)}>{statusLabel(d?.status)}</Tag></div><div className="reading">{fmt(d?.value,s.id==='vibration'?3:2)} <small>{s.unit}</small></div><div className="sensor-meta"><span data-tour="sensor-reliability">Reliability <b>{d?.reliability??'—'}/100</b></span><span className={n?.current_packet_status==='DEADLINE_MISSED'?'bad':''}>{n?.current_packet_status?.replaceAll('_',' ')||'—'}</span></div><div className="mini-track"><div style={{width:`${d?.reliability||0}%`}}/></div><div className="sensor-meta"><span>Recent delivery {fmt(r?.recent_network_reliability,0)}%</span><span>{d?.measurement_warning?'⚠ Suspicious':d?.support_eligible?'Support ready':d?'Excluded from support':'—'}</span></div></button>})}</section>;
+function SensorSparkline({history,sensor}) {
+  const values=history.slice(-12).map(frame=>frame.decisions?.find(item=>item.sensor===sensor.id)?.value).filter(finite);
+  if(values.length<2)return <div className="sensor-sparkline-empty">Trend awaits samples</div>;
+  const min=Math.min(...values),max=Math.max(...values),span=Math.max(max-min,Math.abs(max)*.005,.0001);
+  const points=values.map((value,index)=>`${index*100/(values.length-1)},${20-(value-min)/span*16}`).join(' ');
+  return <svg className="sensor-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label={`${sensor.label} recent measurement trend`}>
+    <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>
+  </svg>;
+}
+
+function SensorCards({sensors,latest,history=[],selected,onSelect,transitions={},tourId='overview-sensors'}) {
+  return <section className="sensor-grid" aria-label="Live sensor measurements" data-tour={tourId}>{sensors.map(s=>{
+    const d=latest?.decisions.find(x=>x.sensor===s.id),n=latest?.network_metrics?.[s.id],r=latest?.recent_network?.[s.id];
+    const networkStatus=n?.current_packet_status;
+    const networkTone=networkStatus==='ON_TIME'?'good':networkStatus?'bad':'muted';
+    const transition=transitions[s.id];
+    const recoveryReported=latest?.recovery_events?.some(event=>event.sensor===s.id);
+    return <button key={s.id} type="button" className={`sensor ${selected===s.id?'selected':''} sensor-${tone(d?.status)} ${transition?`sensor-transition-${transition}`:''}`} onClick={()=>onSelect(s.id)} aria-label={`${s.label}, ${statusLabel(d?.status)}, ${fmt(d?.value,s.id==='vibration'?3:2)} ${s.unit}, reliability ${d?.reliability??'unavailable'} out of 100`}>
+      <div className="sensor-top"><span className="sensor-modality" aria-hidden="true">{s.id==='temperature'?'T':s.id==='vibration'?'V':s.id==='pressure'?'P':s.id==='flow'?'F':'M'}</span><strong>{s.label}</strong><Tag kind={tone(d?.status)}>{statusLabel(d?.status)}</Tag></div>
+      <div className="reading">{fmt(d?.value,s.id==='vibration'?3:2)} <small>{s.unit}</small></div>
+      <div className="sensor-meta"><span data-tour="sensor-reliability">Reliability <b>{d?.reliability??'—'}/100</b></span><span className={`sensor-network ${networkTone}`} aria-label={`Network delivery: ${networkStatus?.replaceAll('_',' ')||'awaiting data'}`}><i aria-hidden="true"/>{networkStatus?.replaceAll('_',' ')||'Awaiting data'}</span></div>
+      <div className="mini-track" aria-hidden="true"><div style={{width:`${d?.reliability||0}%`}}/></div>
+      <SensorSparkline history={history} sensor={s}/>
+      <div className="sensor-meta"><span>Recent delivery {fmt(r?.recent_network_reliability,0)}%</span><span>{recoveryReported?'Recovery confirmed':d?.measurement_warning?'Suspicious':d?.support_eligible?'Support ready':d?'Not support-eligible':'Awaiting data'}</span></div>
+    </button>;
+  })}</section>;
+}
+
+function SystemFlow({sensors,latest,selected,onSelect,transitions={}}) {
+  const decisions=latest?.decisions||[];
+  const selectedDecision=decisions.find(item=>item.sensor===selected);
+  const supporting=new Set(selectedDecision?.status==='INFERRED'?(selectedDecision.supporting_sensors||[]):[]);
+  const onTime=sensors.filter(sensor=>latest?.network_metrics?.[sensor.id]?.current_packet_status==='ON_TIME').length;
+  const degraded=sensors.filter(sensor=>{
+    const state=latest?.network_metrics?.[sensor.id]?.current_packet_status;
+    return state&&state!=='ON_TIME';
+  }).length;
+  const eligible=decisions.filter(item=>item.support_eligible).length;
+  const averageReliability=decisions.map(item=>item.reliability).filter(finite);
+  const mean=averageReliability.length?averageReliability.reduce((sum,value)=>sum+value,0)/averageReliability.length:null;
+  const selectedSensor=sensors.find(sensor=>sensor.id===selected);
+  const outputTone=tone(selectedDecision?.status);
+  return <section className="panel system-flow" aria-label="Live system information flow" data-tour="live-system-visualization">
+    <div className="panel-head"><div><div className="eyebrow">LIVE SYSTEM VISUALIZATION</div><h3>From sensor to monitoring output</h3></div><Tag kind={latest?'good':'muted'}>{latest?'API-REPORTED FLOW':'AWAITING FIRST SAMPLE'}</Tag></div>
+    <div className="flow-source">
+      <div className="flow-stage-heading"><span className="flow-stage-number">01</span><div><strong>Sensor streams</strong><small>Measurements and delivery are separate signals</small></div></div>
+      <div className="flow-sensors">{sensors.map(sensor=>{
+        const decision=decisions.find(item=>item.sensor===sensor.id);
+        const packet=latest?.network_metrics?.[sensor.id]?.current_packet_status;
+        const measurementState=decision?.status;
+        const networkState=packet==='ON_TIME'?'good':packet?'bad':'muted';
+        const support=supporting.has(sensor.id);
+        const transition=transitions[sensor.id];
+        const confirmed=latest?.recovery_events?.some(event=>event.sensor===sensor.id);
+        return <button type="button" key={sensor.id} className={`flow-sensor ${tone(measurementState)} ${selected===sensor.id?'selected':''} ${support?'support-source':''} ${transition?`sensor-transition-${transition}`:''}`} onClick={()=>onSelect(sensor.id)} aria-label={`${sensor.label}: measurement ${statusLabel(measurementState)}, network ${packet?.replaceAll('_',' ')||'awaiting data'}${support?'; used as a reported supporting sensor':''}`}>
+          <strong>{sensor.label}</strong><span className="flow-reading">{fmt(decision?.value,sensor.id==='vibration'?3:2)} <small>{sensor.unit}</small></span><span className="flow-state">{statusLabel(measurementState)}</span>
+          <span className={`flow-network ${networkState}`}><i aria-hidden="true"/>{packet?.replaceAll('_',' ')||'Awaiting link'}</span>
+          {support&&<span className="flow-support">Supports {selectedSensor?.label}</span>}
+          {confirmed&&<span className="flow-recovery">Recovery confirmed</span>}
+        </button>;
+      })}</div>
+    </div>
+    <div className="flow-connector" aria-hidden="true"><span/><b>Measured / transmitted</b></div>
+    <div className="flow-stages">
+      <article className={`flow-stage communication ${degraded?'degraded':''}`} data-tour="flow-communication">
+        <span className="flow-stage-number">02</span><strong>Communication</strong><b>{latest?`${onTime}/${sensors.length} on time`:'—'}</b><small>{latest?`${degraded} delayed or unavailable`:'Waiting for network telemetry'}</small>
+      </article>
+      <span className="flow-arrow" aria-hidden="true">→</span>
+      <article className="flow-stage trust" data-tour="flow-reliability">
+        <span className="flow-stage-number">03</span><strong>Reliability checks</strong><b>{finite(mean)?`${fmt(mean,0)}/100`:'—'}</b><small>{latest?`${eligible}/${sensors.length} support-eligible`:'Waiting for decisions'}</small>
+      </article>
+      <span className="flow-arrow" aria-hidden="true">→</span>
+      <article className={`flow-stage fusion ${transitions[selected]==='support-change'?'engine-update':''}`} data-tour="flow-fusion">
+        <span className="flow-stage-number">04</span><strong>Adaptive fusion</strong><b>{selectedDecision?.status==='INFERRED'?(selectedDecision.model_type||'Inferred'):statusLabel(selectedDecision?.status)}</b><small>{supporting.size} reported supporting sensors</small>
+      </article>
+      <span className="flow-arrow" aria-hidden="true">→</span>
+      <article className={`flow-stage output ${outputTone}`} data-tour="flow-output">
+        <span className="flow-stage-number">05</span><strong>{selectedSensor?.label||'Monitoring output'}</strong><b>{fmt(selectedDecision?.value,selected==='vibration'?3:2)} <small>{selectedSensor?.unit}</small></b><small>{statusLabel(selectedDecision?.status)}{selectedDecision?.status==='INFERRED'&&finite(selectedDecision.lower_bound)&&finite(selectedDecision.upper_bound)?` · ${fmt(selectedDecision.lower_bound,2)} to ${fmt(selectedDecision.upper_bound,2)}`:''}</small>
+      </article>
+    </div>
+    <p className="small flow-note">Observed measurements use teal; inferred values use amber; unavailable values use red. Network badges report simulated delivery, not physical connectivity. Only API-reported supports are highlighted.</p>
+  </section>;
+}
+
+function describeSystem({health,latest,status,running,sensors,alerts,systemAlert,label}) {
+  if(health===null)return {title:'Checking API connection',text:'The dashboard is waiting for its API health response. No new sensor decision is being shown as current.'};
+  if(!health)return {title:'API connection unavailable',text:'SenseFusion cannot currently confirm a live API response. No new sensor decision is being shown as current.'};
+  if(!latest){
+    if(status?.finished)return {title:'Recording cycle complete',text:'The current cycle has no latest sample to display. Choose another cycle or reset when you intend to change the replay.'};
+    if(running)return {title:'Waiting for the first sample',text:'The API is connected and replay is running, but no measurement response is available yet.'};
+    return {title:'Replay is paused before its first sample',text:'No sensor output is available yet. Start replay when you are ready; this page will not start it automatically.'};
+  }
+  const decisions=latest.decisions||[];
+  const criticalAlert=alerts.find(alert=>alert.severity==='CRITICAL');
+  if(criticalAlert)return {title:criticalAlert.sensor==='system'?'System-wide critical alert':`Critical alert · ${label(criticalAlert.sensor)}`,text:`${criticalAlert.message} Review the operator queue and individual sensor details. Recommendations are troubleshooting suggestions, not confirmed causes.`};
+  const recovery=(latest.recovery_events||[]).filter(event=>decisions.some(item=>item.sensor===event.sensor&&item.status==='OBSERVED'));
+  if(recovery.length){
+    const names=recovery.map(event=>label(event.sensor)).join(', ');
+    return {title:'Recovery reported by the API',text:`${names} ${recovery.length===1?'has':'have'} an observed measurement after a degraded decision. Check the event history and continue monitoring stability.`};
+  }
+  const observed=decisions.filter(item=>item.status==='OBSERVED').length;
+  const inferred=decisions.filter(item=>item.status==='INFERRED');
+  const unavailable=decisions.filter(item=>item.status==='UNAVAILABLE').length;
+  if(decisions.length===sensors.length&&observed===sensors.length){
+    return {title:'All sensor measurements are observed',text:`All ${sensors.length} sensors currently report observed values. This describes the latest replay sample, not a guarantee about future readings.`};
+  }
+  if(inferred.length){
+    const first=inferred[0];
+    const supportCount=(first.supporting_sensors||[]).length;
+    const supportText=supportCount?` The ${label(first.sensor)} estimate reports ${supportCount} supporting sensor${supportCount===1?'':'s'}.`:' No supporting sensor was reported for that estimate.';
+    return {title:`${inferred.length} AI-inferred measurement${inferred.length===1?'':'s'}`,text:`${observed} observed and ${unavailable} unavailable out of ${sensors.length} sensor decisions.${supportText} Inferred values are estimates, not verified observations.`};
+  }
+  if(unavailable){
+    return {title:'Some measurements are unavailable',text:`${observed} observed and ${unavailable} unavailable out of ${sensors.length} sensor decisions. The system reports no inferred estimate for the unavailable outputs in this sample.`};
+  }
+  if(alerts.length)return {title:'Operator attention is recommended',text:`The API reports ${alerts.length} active alert${alerts.length===1?'':'s'}. Review severity, event history and sensor-level telemetry before deciding what action to take.`};
+  return {title:'Live sample received',text:'The API has returned a sample. Review measurement status, communication telemetry and reported supporting sensors together.'};
+}
+
+function SystemExplanation(props) {
+  const explanation=describeSystem(props);
+  const kind=props.alerts?.some(alert=>alert.severity==='CRITICAL')?'bad':props.latest?.recovery_events?.length?'info':props.latest?'good':'muted';
+  return <section className={`panel system-explanation ${kind}`} data-tour={props.tourId||'system-explanation'} aria-live="polite">
+    <div className="explanation-icon" aria-hidden="true">{kind==='bad'?'!':kind==='info'?'↻':kind==='good'?'✓':'…'}</div>
+    <div><div className="eyebrow">CURRENT SYSTEM EXPLANATION · API-DERIVED</div><h3>{explanation.title}</h3><p>{explanation.text}</p></div>
+  </section>;
+}
+
+function ReplayWaiting({health,latest,status,running,onStart,onLearn,onDemo}) {
+  if(latest)return null;
+  const state=health===null?'checking':!health?'disconnected':status?.finished?'finished':running?'waiting':'paused';
+  const labels={checking:['Checking API connection','The dashboard is waiting for an API health response. Sensor values are not available yet.'],disconnected:['API connection unavailable','The dashboard is waiting for the monitoring API. Sensor values are not available.'],finished:['Recording cycle complete','Select another recording cycle or reset when you intend to begin again.'],waiting:['Waiting for first sample','The API is connected. The first measurement will appear when the existing replay returns it.'],paused:['Replay paused before first sample','Start replay when you are ready to receive the first live measurement.']};
+  return <section className={`panel replay-waiting ${state}`} data-tour="overview-awaiting" aria-live="polite">
+    <div className="waiting-mark" aria-hidden="true">{state==='disconnected'?'!':state==='finished'?'✓':'·'}</div>
+    <div className="waiting-copy"><div className="eyebrow">{state==='disconnected'?'CONNECTION':state==='finished'?'CYCLE STATUS':'MONITORING STATUS'}</div><h3>{labels[state][0]}</h3><p>{labels[state][1]}</p></div>
+    <div className="waiting-actions">{state==='paused'&&<button type="button" className="primary" onClick={onStart}>Start replay</button>}<button type="button" onClick={onLearn}>Learn the concepts</button><button type="button" onClick={onDemo}>Open Demo Center</button></div>
+  </section>;
 }
 
 function NetworkTuning({config,setConfig,status,selected,sensorLabel,disabled,action}) {
@@ -222,18 +373,103 @@ function incidentListItem(incident) {
   return {...summary, snapshotCount:incident.snapshotCount??snapshots?.length??0};
 }
 
-function ActiveAlerts({alerts,systemAlert,label,latest}) {
-  return <section className="panel" data-tour="active-alerts"><div className="panel-head"><div><div className="eyebrow">Live operator queue</div><h3>Active alerts</h3></div><Tag kind={alerts.length?'warn':'muted'}>{alerts.length} active</Tag></div><div className="severity-legend" data-tour="alert-severity"><span>Severity</span><Tag kind="bad">CRITICAL</Tag><Tag kind="warn">WARNING</Tag><Tag kind="info">INFO</Tag></div><div className="alert-list">{alerts.length?(systemAlert?[systemAlert]:alerts).map(a=><article key={a.id} className={`alert ${a.severity.toLowerCase()}`}><div><Tag kind={a.severity==='CRITICAL'?'bad':a.severity==='WARNING'?'warn':a.severity==='INFO'?'info':'muted'}>{a.severity}</Tag> <strong>{label(a.sensor)}</strong></div><p>{a.message}</p><small>{a.recommendation} Recommendations are troubleshooting suggestions, not confirmed root-cause diagnoses.</small></article>):<div className="empty">{latest?'No active alerts.':'Waiting for first sample.'}</div>}</div>{systemAlert&&alerts.length>1&&<details className="secondary-alerts"><summary>{alerts.length-1} additional sensor alerts</summary><div className="alert-list">{alerts.filter(a=>a.id!==systemAlert.id).map(a=><article key={a.id} className={`alert ${a.severity.toLowerCase()}`}><strong>{label(a.sensor)} · {a.severity}</strong><p>{a.message}</p><small>{a.recommendation}</small></article>)}</div></details>}</section>;
+function ActiveAlerts({alerts,systemAlert,label,latest,tourId='active-alerts'}) {
+  return <section className="panel" data-tour={tourId}><div className="panel-head"><div><div className="eyebrow">Live operator queue</div><h3>Active alerts</h3></div><Tag kind={alerts.length?'warn':'muted'}>{alerts.length} active</Tag></div><div className="severity-legend" data-tour="alert-severity"><span>Severity</span><Tag kind="bad">CRITICAL</Tag><Tag kind="warn">WARNING</Tag><Tag kind="info">INFO</Tag></div><div className="alert-list">{alerts.length?(systemAlert?[systemAlert]:alerts).map(a=><article key={`${a.id}:${a.severity}`} className={`alert ${a.severity.toLowerCase()}`}><div><Tag kind={a.severity==='CRITICAL'?'bad':a.severity==='WARNING'?'warn':a.severity==='INFO'?'info':'muted'}>{a.severity}</Tag> <strong>{label(a.sensor)}</strong></div><p>{a.message}</p><small>{a.recommendation} Recommendations are troubleshooting suggestions, not confirmed root-cause diagnoses.</small></article>):<div className="empty">{latest?'No active alerts.':'Waiting for first sample.'}</div>}</div>{systemAlert&&alerts.length>1&&<details className="secondary-alerts"><summary>{alerts.length-1} additional sensor alerts</summary><div className="alert-list">{alerts.filter(a=>a.id!==systemAlert.id).map(a=><article key={`${a.id}:${a.severity}`} className={`alert ${a.severity.toLowerCase()}`}><strong>{label(a.sensor)} · {a.severity}</strong><p>{a.message}</p><small>{a.recommendation}</small></article>)}</div></details>}</section>;
 }
 
 function EventHistory({events,label,latest,decision}) {
-  return <section className="panel" data-tour="event-history"><div className="panel-head"><div><div className="eyebrow">Audit trail</div><h3>Alert and recovery history</h3></div><Tag>{events.length} events</Tag></div><div className="event-list" data-tour="recovery-tracking">{events.length?events.map((e,i)=><article key={`${e.timestamp}-${e.sensor}-${e.code}-${e.event}-${i}`}><div><strong>{e.timestamp}s · {label(e.sensor)}</strong><Tag kind={e.event==='RECOVERY_CONFIRMED'?'info':e.event==='RESOLVED'?'good':e.severity==='CRITICAL'?'bad':e.severity==='WARNING'?'warn':e.severity==='INFO'?'info':'muted'}>{e.event.replaceAll('_',' ')}</Tag></div><small>{e.message}</small></article>):<div className="empty">No events yet.</div>}</div><h4>Latest recalibration information</h4><p className="small">{latest?.calibration_events?.length??0} calibration updates accepted at the latest step. Bias correction on the selected output: {fmt(decision?.bias_correction,4)}. Ground truth is evaluation-only and is never used as an inference input.</p></section>;
+  return <section className="panel" data-tour="event-history"><div className="panel-head"><div><div className="eyebrow">Audit trail</div><h3>Alert and recovery history</h3></div><Tag>{events.length} events</Tag></div><div className="event-list" data-tour="recovery-tracking">{events.length?events.map((e,i)=><article key={`${e.timestamp}-${e.sensor}-${e.code}-${e.event}-${i}`} className={`event-${e.event.toLowerCase()}`}><div><strong>{e.timestamp}s · {label(e.sensor)}</strong><Tag kind={e.event==='RECOVERY_CONFIRMED'?'info':e.event==='RESOLVED'?'good':e.severity==='CRITICAL'?'bad':e.severity==='WARNING'?'warn':e.severity==='INFO'?'info':'muted'}>{e.event.replaceAll('_',' ')}</Tag></div><small>{e.message}</small></article>):<div className="empty">No events yet.</div>}</div><h4>Latest recalibration information</h4><p className="small">{latest?.calibration_events?.length??0} calibration updates accepted at the latest step. Bias correction on the selected output: {fmt(decision?.bias_correction,4)}. Ground truth is evaluation-only and is never used as an inference input.</p></section>;
+}
+
+function PresentationDashboard({health,latest,status,running,setRunning,disable,step,reset,startDemo,demo,sensors,history,selected,onSelect,transitions,truth,alerts,systemAlert,label,selectedMeta,decision,events,systemHealth,systemHealthTone,presentationMessage,onExit,onFullscreen,fullscreen}) {
+  const stage=demo?DEMO.filter(item=>item.at<=(latest?.timestamp??-1)).at(-1):null;
+  const progress=status?.total_steps?Math.min(100,100*(status.position||0)/status.total_steps):0;
+  const explanation=describeSystem({health,latest,status,running,sensors,alerts,systemAlert,label});
+  const criticalAlert=alerts.find(alert=>alert.severity==='CRITICAL');
+  const timelineStatus=demo?(status?.finished?'Demo complete':stage?.name||'Ready to begin'):status?.finished?'Cycle complete':'Manual replay';
+  return <section className="presentation-dashboard" aria-label="SenseFusion presentation mode" data-tour="presentation-dashboard">
+    <header className="presentation-hero">
+      <div className="presentation-brand-row">
+        <div className="presentation-brand"><span className="brand-mark" aria-hidden="true">SF</span><div><div className="eyebrow">SENSEFUSION · PRESENTATION MODE</div><h1 data-tour="presentation-brand">Industrial monitoring, explained live</h1></div></div>
+        <div className="presentation-mode-actions"><button type="button" className="presentation-fullscreen" data-tour="presentation-fullscreen" onClick={onFullscreen} aria-label={fullscreen?'Exit fullscreen':'Enter fullscreen'}>{fullscreen?'Exit Fullscreen':'Enter Fullscreen'}</button><button type="button" data-tour="presentation-exit" onClick={onExit}>Exit Presentation</button></div>
+      </div>
+      <div className="presentation-status-row">
+        <div className={`presentation-health ${systemHealthTone}`} data-tour="presentation-health"><span className="status-dot" aria-hidden="true"/><div><span className="eyebrow">SYSTEM HEALTH</span><strong>{systemHealth}</strong><small>{health?'API connected':'API connection unavailable'}</small></div></div>
+        <section className="presentation-stage" data-tour="presentation-stage" aria-live="polite">
+          <div className="presentation-stage-title"><span className="eyebrow">{demo?'GUIDED DEMONSTRATION':'LIVE REPLAY'}</span><strong>{timelineStatus}</strong></div>
+          <div className="progress" role="progressbar" aria-label="Replay progress" aria-valuenow={status?.position??0} aria-valuemin="0" aria-valuemax={status?.total_steps??60}><div style={{width:`${progress}%`}}/></div>
+          <small>Cycle {status?.cycle_id||'—'} · Sample {status?.position??0}/{status?.total_steps??60}</small>
+        </section>
+        <div className="presentation-current-alert" data-tour="presentation-alert-summary"><span className={`alert-mark ${criticalAlert?'critical':''}`} aria-hidden="true">!</span><div><span className="eyebrow">OPERATOR PRIORITY</span><strong>{criticalAlert?criticalAlert.sensor==='system'?'System-wide critical alert':`Critical alert · ${label(criticalAlert.sensor)}`:alerts.length?`${alerts.length} active operator alert${alerts.length===1?'':'s'}`:'No active critical alert'}</strong></div></div>
+      </div>
+      <section className="presentation-explanation" data-tour="presentation-explanation" aria-live="polite">
+        <div className="presentation-explanation-label"><span className="eyebrow">CURRENT RESPONSE</span><strong>{explanation.title}</strong></div>
+        <p>{explanation.text}</p>
+        {demo&&stage&&<small>Demo stage: {stage.name}. {stage.detail}</small>}
+      </section>
+      <div className="presentation-controls" data-tour="presentation-controls" aria-label="Presentation replay controls">
+        <button type="button" className="primary" disabled={disable||status?.finished} onClick={()=>setRunning(value=>!value)}>{running?'Pause replay':'Start replay'}</button>
+        <button type="button" disabled={disable||running||status?.finished} onClick={step}>Step +1</button>
+        <button type="button" disabled={disable} onClick={reset}>Reset cycle</button>
+        <span className="presentation-control-divider" aria-hidden="true"/>
+        <button type="button" className="primary demo-launch" disabled={disable} onClick={startDemo}>{demo?'Restart guided demo':'Run guided demo'}</button>
+        <span className="presentation-control-note">Guided demo intentionally resets the selected cycle.</span>
+      </div>
+      {presentationMessage&&<p className="presentation-message" role="status">{presentationMessage}</p>}
+      <DemoPanel demo={demo} latest={latest} status={status}/>
+    </header>
+    <div className="presentation-sensor-section" data-tour="presentation-sensors">
+      <div className="section-heading"><div><div className="eyebrow">FIVE LIVE SENSOR STREAMS</div><h2>Measurements and trust status</h2></div><span className="small">Observed values are not estimates; inferred values remain clearly labeled.</span></div>
+      <SensorCards sensors={sensors} latest={latest} history={history} selected={selected} transitions={transitions} onSelect={onSelect} tourId="presentation-sensor-cards"/>
+    </div>
+    <div className="presentation-evidence">
+      <section className="panel graph" data-tour="presentation-reconstruction"><div className="panel-head"><div><div className="eyebrow">LIVE RECONSTRUCTION</div><h3>{selectedMeta?.label||'Selected sensor'} <small>{selectedMeta?.unit}</small></h3></div><Tag kind={tone(decision?.status)}>{statusLabel(decision?.status)}</Tag></div>{selectedMeta&&<Trace history={history} sensor={selectedMeta} truth={truth} total={status?.total_steps||60}/>}</section>
+      <div className="presentation-evidence-side">
+        <Comparison latest={latest} history={history} sensors={sensors} selected={selected} tourId="presentation-comparison"/>
+        <FusionMap latest={latest} sensors={sensors} selected={selected} tourId="presentation-fusion" supportChanged={transitions[selected]==='support-change'}/>
+      </div>
+    </div>
+    <div className="presentation-operator">
+      <ActiveAlerts alerts={alerts} systemAlert={systemAlert} label={label} latest={latest} tourId="presentation-alerts"/>
+      <SystemExplanation health={health} latest={latest} status={status} running={running} sensors={sensors} alerts={alerts} systemAlert={systemAlert} label={label} tourId="presentation-explanation-detail"/>
+    </div>
+    <details className="panel presentation-technical-details" data-tour="presentation-technical-details">
+      <summary>Optional technical details · network, events and recalibration</summary>
+      <div className="presentation-technical-grid"><NetworkTopology sensors={sensors} latest={latest} onSelect={onSelect}/><EventHistory events={events} label={label} latest={latest} decision={decision}/></div>
+    </details>
+  </section>;
+}
+
+function useDialogFocus(dialogRef,open) {
+  const previousFocus=useRef(null);
+  useEffect(()=>{
+    if(!open)return;
+    previousFocus.current=document.activeElement;
+    const dialog=dialogRef.current;
+    const focusable=()=>Array.from(dialog?.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')||[]);
+    focusable()[0]?.focus();
+    const onKeyDown=event=>{
+      if(event.key!=='Tab')return;
+      const items=focusable();
+      if(!items.length){event.preventDefault();return}
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    };
+    document.addEventListener('keydown',onKeyDown);
+    return ()=>{
+      document.removeEventListener('keydown',onKeyDown);
+      if(previousFocus.current instanceof HTMLElement)previousFocus.current.focus();
+    };
+  },[open,dialogRef]);
 }
 
 function LearningDialog({open,index,complete,storageError,onPrevious,onNext,onSkip,onFinish,onTakeTour,onRestart}) {
+  const dialogRef=useRef(null);
+  useDialogFocus(dialogRef,open);
   if(!open)return null;
   const lesson=LEARN_CONCEPTS[index];
-  return <div className="learning-backdrop"><section className="learning-dialog" role="dialog" aria-modal="true" aria-labelledby="learning-title">
+  return <div className="learning-backdrop"><section ref={dialogRef} className="learning-dialog" role="dialog" aria-modal="true" aria-labelledby="learning-title">
     <div className="learning-kicker">STAGE 1 · GUIDED LEARNING MODE</div>
     {storageError&&<p role="alert" className="tour-error">{storageError}</p>}
     {!complete?<><div className="learning-progress"><span>Concept {index+1} of {LEARN_CONCEPTS.length}</span><div><i style={{width:`${100*(index+1)/LEARN_CONCEPTS.length}%`}}/></div></div><h2 id="learning-title">{lesson.title}</h2><p>{lesson.body}</p><div className="learning-term"><strong>In simple terms</strong><span>{lesson.term}</span></div><div className="learning-actions"><button onClick={onPrevious} disabled={index===0}>Previous</button><button className="learn-skip" onClick={onSkip}>Skip Learning</button>{index<LEARN_CONCEPTS.length-1?<button className="primary" onClick={onNext}>Next concept</button>:<button className="primary" onClick={onNext}>Complete learning</button>}<button onClick={onFinish}>Finish Learning</button></div></>:<><h2 id="learning-title">Guided learning complete</h2><p>You have covered the core ideas behind SenseFusion. The actual dashboard is ready whenever you are.</p><div className="learning-term"><strong>Optional next stage</strong><span>Take a contextual tour of the real controls and live views. The tour will not change simulation settings or advance replay.</span></div><div className="learning-actions"><button onClick={onRestart}>Restart Learning</button><button onClick={onSkip}>Not now</button><button className="primary" onClick={onTakeTour}>Take Product Tour</button></div></>}
@@ -248,6 +484,7 @@ function ProductTourOverlay({step,index,total,scope,rect,error,onPrevious,onNext
   const displayAnimationRef=useRef(null);
   const [tooltipPosition,setTooltipPosition]=useState(null);
   const [displayRect,setDisplayRect]=useState(rect);
+  useDialogFocus(tooltipRef,true);
   useEffect(()=>{
     const previousAnimation=displayAnimationRef.current;
     if(previousAnimation?.frame)cancelAnimationFrame(previousAnimation.frame);
@@ -336,15 +573,54 @@ export default function App(){
   const [page,setPage]=useState('overview'),[sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const [learningOpen,setLearningOpen]=useState(false),[learningIndex,setLearningIndex]=useState(0),[learningComplete,setLearningComplete]=useState(readLearningProgress().complete),[learningStorageError,setLearningStorageError]=useState(readLearningProgress().error);
   const [tourActive,setTourActive]=useState(false),[tourScope,setTourScope]=useState('all'),[tourIndex,setTourIndex]=useState(0),[tourRect,setTourRect]=useState(null),[tourError,setTourError]=useState(''),[tourHasIncidents,setTourHasIncidents]=useState(false);
+  const [presentationMode,setPresentationMode]=useState(false),[fullscreenActive,setFullscreenActive]=useState(false),[presentationMessage,setPresentationMessage]=useState('');
+  const [sensorTransitions,setSensorTransitions]=useState({});
   const [incidents,setIncidents]=useState([]),[selectedIncident,setSelectedIncident]=useState(null),[incidentLoading,setIncidentLoading]=useState(false),[incidentStorageReady,setIncidentStorageReady]=useState(false),[incidentStorageError,setIncidentStorageError]=useState('');
   const [historicalIndex,setHistoricalIndex]=useState(0),[historicalPlaying,setHistoricalPlaying]=useState(false),[historicalSpeed,setHistoricalSpeed]=useState(1);
   const demoRef=useRef(false),nextTime=useRef(0);
   const locked=useRef(false),lastStart=useRef(0);
   const seenPageTours=useRef(new Set());
+  const appShellRef=useRef(null),presentationTourActivated=useRef(false);
+  const previousSensorStates=useRef(new Map()),sensorTransitionTimer=useRef(null);
   const incidentRecorder=useRef(null);
   const incidentListPromise=useRef(null);
   if(!incidentRecorder.current)incidentRecorder.current=new IncidentRecorder();
   const recorderInitialized=useRef(false);
+  const exitPresentation=async()=>{
+    setPresentationMode(false);
+    setPresentationMessage('');
+    if(document.fullscreenElement===appShellRef.current){
+      try{await document.exitFullscreen()}
+      catch(fullscreenError){setPresentationMode(true);setPresentationMessage(`Could not exit browser fullscreen: ${fullscreenError.message}`);}
+    }
+  };
+  const togglePresentationMode=()=>{
+    if(presentationMode){exitPresentation();return}
+    setPresentationMessage('');
+    setPresentationMode(true);
+  };
+  const toggleFullscreen=async()=>{
+    if(document.fullscreenElement===appShellRef.current){
+      try{await document.exitFullscreen()}
+      catch(fullscreenError){setPresentationMessage(`Could not exit browser fullscreen: ${fullscreenError.message}`);}
+      return;
+    }
+    if(!document.fullscreenEnabled||!appShellRef.current?.requestFullscreen){
+      setPresentationMessage('Fullscreen is unavailable in this browser. Presentation Mode is still active in the current window.');
+      return;
+    }
+    try{await appShellRef.current.requestFullscreen();setPresentationMessage('')}
+    catch(fullscreenError){setPresentationMessage(`Fullscreen could not be opened: ${fullscreenError.message}`);}
+  };
+  useEffect(()=>{
+    const handleFullscreenChange=()=>{
+      const active=document.fullscreenElement===appShellRef.current;
+      setFullscreenActive(active);
+      if(!active)setPresentationMode(current=>current?false:current);
+    };
+    document.addEventListener('fullscreenchange',handleFullscreenChange);
+    return()=>document.removeEventListener('fullscreenchange',handleFullscreenChange);
+  },[]);
   const tourSteps=useMemo(()=>{
     const source=tourScope==='all'?PRODUCT_TOUR:PRODUCT_TOUR.filter(step=>step.page===tourScope);
     const emptyStep=source.find(step=>step.emptyOnly);
@@ -554,15 +830,24 @@ export default function App(){
   };
   const nextLearning=()=>{if(learningIndex===LEARN_CONCEPTS.length-1)markLearningComplete();else setLearningIndex(v=>v+1)};
   const startTour=()=>{
+    presentationTourActivated.current=false;
     setLearningOpen(false);setLearningComplete(false);setTourHasIncidents(incidents.length>0);setTourScope('all');setTourIndex(0);setTourRect(null);setTourError('');setSelectedIncident(null);setHistoricalPlaying(false);setTourActive(true);setPage(PRODUCT_TOUR[0].page);
   };
   const startPageTour=scope=>{
+    presentationTourActivated.current=false;
     setLearningOpen(false);setTourHasIncidents(incidents.length>0);setTourScope(scope);setTourIndex(0);setTourRect(null);setTourError('');setSelectedIncident(null);setHistoricalPlaying(false);setTourActive(true);setPage(scope);
   };
   const moveTour=index=>{
     const next=tourSteps[index];
     if(!next)return;
     setTourError('');
+    if(next.requiresPresentation){
+      if(!presentationMode)presentationTourActivated.current=true;
+      setPresentationMode(true);
+    }else if(presentationTourActivated.current){
+      presentationTourActivated.current=false;
+      setPresentationMode(false);
+    }
     if(next.page==='incidents'&&['incident-summary-cards','incident-history-table','incident-filters','incident-view','incident-delete','incident-empty-state'].includes(next.target)){
       setSelectedIncident(null);setHistoricalPlaying(false);
     }
@@ -572,8 +857,54 @@ export default function App(){
     }
     setTourIndex(index);setPage(next.page);
   };
-  const finishTour=(completed=false)=>{seenPageTours.current.add(page);if(completed)PAGES.forEach(p=>seenPageTours.current.add(p.id));setTourActive(false);setTourRect(null);setTourError('')};
+  const finishTour=(completed=false)=>{seenPageTours.current.add(page);if(completed)PAGES.forEach(p=>seenPageTours.current.add(p.id));if(presentationTourActivated.current){presentationTourActivated.current=false;setPresentationMode(false)}setTourActive(false);setTourRect(null);setTourError('')};
+  useEffect(()=>{
+    const handleKeyDown=event=>{
+      if(event.key!=='Escape')return;
+      if(tourActive){
+        seenPageTours.current.add(page);
+        if(presentationTourActivated.current){presentationTourActivated.current=false;setPresentationMode(false)}
+        setTourActive(false);setTourRect(null);setTourError('');
+        return;
+      }
+      if(learningOpen){setLearningOpen(false);return}
+      if(presentationMode){
+        setPresentationMode(false);setPresentationMessage('');
+        if(document.fullscreenElement===appShellRef.current){
+          event.preventDefault();
+          document.exitFullscreen().catch(fullscreenError=>{
+            setPresentationMode(true);
+            setPresentationMessage(`Could not exit browser fullscreen: ${fullscreenError.message}`);
+          });
+        }
+      }
+    };
+    document.addEventListener('keydown',handleKeyDown);
+    return()=>document.removeEventListener('keydown',handleKeyDown);
+  },[tourActive,learningOpen,presentationMode,page]);
   const latest=history.at(-1), decision=latest?.decisions.find(d=>d.sensor===selected), selectedMeta=sensors.find(s=>s.id===selected), evalRow=latest?.evaluation?.find(e=>e.sensor===selected);
+  useEffect(()=>{
+    if(!latest)return;
+    const nextStates=new Map(),changed={};
+    for(const item of latest.decisions||[]){
+      const previous=previousSensorStates.current.get(item.sensor);
+      const supports=(item.supporting_sensors||[]).slice().sort().join('|');
+      if(previous){
+        if(previous.status!==item.status){
+          if(item.status==='OBSERVED'&&previous.status!=='OBSERVED')changed[item.sensor]='recovery';
+          else if(item.status==='INFERRED'||item.status==='UNAVAILABLE')changed[item.sensor]='failure';
+        }else if(item.status==='INFERRED'&&previous.supports!==supports)changed[item.sensor]='support-change';
+      }
+      nextStates.set(item.sensor,{status:item.status,supports});
+    }
+    previousSensorStates.current=nextStates;
+    if(Object.keys(changed).length){
+      setSensorTransitions(changed);
+      window.clearTimeout(sensorTransitionTimer.current);
+      sensorTransitionTimer.current=window.setTimeout(()=>setSensorTransitions({}),1200);
+    }
+  },[latest?.timestamp]);
+  useEffect(()=>()=>window.clearTimeout(sensorTransitionTimer.current),[]);
   const inferred=history.flatMap(f=>f.evaluation||[]).filter(e=>e.sensor===selected&&e.status==='INFERRED'&&finite(e.absolute_error));
   const covered=inferred.filter(e=>typeof e.interval_covered==='boolean');
   const mae=inferred.length?inferred.reduce((a,e)=>a+e.absolute_error,0)/inferred.length:null;
@@ -587,42 +918,47 @@ export default function App(){
   const summary=latest?.summary;
   const activePage=PAGES.find(p=>p.id===page)||PAGES[0];
   const usableOutputs=(summary?.observed??0)+(summary?.inferred??0);
-  const systemHealth=!health?'Offline':!latest?'Awaiting data':globalCritical?'Critical':alerts.some(a=>a.severity==='WARNING')||summary?.unavailable>0?'Degraded':'Operational';
+  const systemHealth=health===null?'Connecting':!health?'Offline':!latest?'Awaiting data':globalCritical?'Critical':alerts.some(a=>a.severity==='WARNING')||summary?.unavailable>0?'Degraded':'Operational';
   const systemHealthTone=systemHealth==='Offline'||systemHealth==='Critical'?'bad':systemHealth==='Degraded'?'warn':systemHealth==='Operational'?'good':'muted';
   const networkRows=sensors.map(s=>({sensor:s,metrics:latest?.network_metrics?.[s.id],recent:latest?.recent_network?.[s.id]}));
   const recentReliability=networkRows.map(r=>r.recent?.recent_network_reliability).filter(finite);
   const meanReliability=recentReliability.length?recentReliability.reduce((a,v)=>a+v,0)/recentReliability.length:null;
   const activeTourStep=tourSteps[tourIndex];
   return <>
-  <div className={`app-shell ${sidebarCollapsed?'is-collapsed':''}`}>
+  <div ref={appShellRef} className={`app-shell ${sidebarCollapsed?'is-collapsed':''} ${presentationMode?'presentation-active':''}`}>
     <aside className="sidebar">
       <div className="sidebar-brand"><span className="logo">S<span>F</span></span><div className="brand-copy"><strong>SenseFusion</strong><small>CONTROL CENTER</small></div></div>
       <div className="sidebar-caption">MONITORING</div>
       <nav className="side-nav" aria-label="Main navigation">{PAGES.map(p=><button key={p.id} className={`nav-item ${page===p.id?'active':''}`} aria-label={p.label} aria-current={page===p.id?'page':undefined} title={sidebarCollapsed?p.label:undefined} data-tour={p.id==='incidents'?'incident-nav':undefined} onClick={()=>setPage(p.id)}><NavIcon name={p.icon}/><span className="nav-label">{p.short}</span>{p.id==='operator'&&alerts.length>0&&<span className="nav-count">{alerts.length}</span>}</button>)}</nav>
       <div className="sidebar-caption onboarding-caption">GETTING STARTED</div>
       <div className="onboarding-nav"><button className={`nav-item ${learningOpen?'active':''}`} aria-label="Learn the Concepts" title={sidebarCollapsed?'Learn the Concepts':undefined} data-tour="learning-entry" onClick={startLearning}><NavIcon name="learn"/><span className="nav-label">Learn the Concepts</span></button><button className={`nav-item ${tourActive?'active':''}`} aria-label="Take Product Tour" title={sidebarCollapsed?'Take Product Tour':undefined} onClick={startTour}><NavIcon name="tour"/><span className="nav-label">Take Product Tour</span></button></div>
-      <div className="sidebar-bottom"><span className={`connection-dot ${health?'online':'offline'}`}/><span className="sidebar-connection">{health?'API connected':'API unavailable'}</span><button className="collapse-button" data-tour="sidebar-collapse" onClick={()=>setSidebarCollapsed(v=>!v)} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}>{sidebarCollapsed?'›':'‹'}</button></div>
+      <div className="sidebar-bottom"><span className={`connection-dot ${health?'online':health===null?'paused':'offline'}`}/><span className="sidebar-connection">{health?'API connected':health===null?'Checking API':'API unavailable'}</span><button className="collapse-button" data-tour="sidebar-collapse" onClick={()=>setSidebarCollapsed(v=>!v)} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}>{sidebarCollapsed?'›':'‹'}</button></div>
     </aside>
     <div className="app-main">
-      <header className="topbar"><div className="topbar-title"><span className="eyebrow">SENSEFUSION / {activePage.short.toUpperCase()}</span><strong>{activePage.label}</strong></div><div className="global-controls"><Tag kind="muted" tourId="simulation-mode">SIMULATION · RECORDED DATA</Tag><Tag kind={health?'good':'bad'} tourId="api-status"><span className="status-dot"/>{health?'API ONLINE':'API OFFLINE'}</Tag><label className="cycle global-cycle" data-tour="cycle-selection"><span>Recording</span><select value={cycleChoice} disabled={disable||running||demo} onChange={e=>setCycleChoice(e.target.value)}>{cycles.map(c=><option key={c} value={c}>{c}</option>)}</select></label><div className="replay-position" data-tour="replay-position"><small>REPLAY</small><strong>{status?.position??0}<span>/{status?.total_steps??60}s</span></strong></div><div className="global-buttons" data-tour="replay-controls"><button className="primary" disabled={disable||status?.finished} onClick={()=>setRunning(v=>!v)}>{running?'❚❚ Pause':'▶ Start'}</button><button disabled={disable||running||status?.finished} onClick={step}>Step +1</button><button disabled={disable} onClick={reset}>Reset</button></div><button className={`global-alert ${globalCritical?'has-alert':''}`} data-tour="critical-alerts" onClick={()=>setPage('operator')} title={globalCritical?.message||'No critical alerts'}><span className="alert-mark">!</span><span>{globalCritical?'Critical alert':'No critical alert'}</span></button></div></header>
+      <header className="topbar"><div className="topbar-title"><span className="eyebrow">SENSEFUSION / {activePage.short.toUpperCase()}</span><strong>{activePage.label}</strong></div><div className="global-controls"><Tag kind="muted" tourId="simulation-mode">SIMULATION · RECORDED DATA</Tag><Tag kind={health?'good':health===null?'muted':'bad'} tourId="api-status"><span className="status-dot"/>{health?'API ONLINE':health===null?'CONNECTING':'API OFFLINE'}</Tag><label className="cycle global-cycle" data-tour="cycle-selection"><span>Recording</span><select value={cycleChoice} disabled={disable||running||demo} onChange={e=>setCycleChoice(e.target.value)}>{cycles.map(c=><option key={c} value={c}>{c}</option>)}</select></label><div className="replay-position" data-tour="replay-position"><small>REPLAY</small><strong>{status?.position??0}<span>/{status?.total_steps??60}s</span></strong></div><div className="global-buttons" data-tour="replay-controls"><button className="primary" disabled={disable||status?.finished} onClick={()=>setRunning(v=>!v)}>{running?'❚❚ Pause':'▶ Start'}</button><button disabled={disable||running||status?.finished} onClick={step}>Step +1</button><button disabled={disable} onClick={reset}>Reset</button></div><button className={`global-alert ${globalCritical?'has-alert':''}`} data-tour="critical-alerts" onClick={()=>setPage('operator')} title={globalCritical?.message||'No critical alerts'}><span className="alert-mark">!</span><span>{globalCritical?'Critical alert':'No critical alert'}</span></button><button type="button" className={`presentation-toggle ${presentationMode?'active':''}`} data-tour="presentation-mode" aria-pressed={presentationMode} onClick={togglePresentationMode}>{presentationMode?'Exit Presentation':'Presentation Mode'}</button></div></header>
       <div className="global-progress"><div style={{width:`${100*(status?.position||0)/(status?.total_steps||60)}%`}}/></div>
-      <main key={page} className="page-content">
+      <main key={page} className={`page-content ${presentationMode?'presentation-page':''}`}>
         {error&&<div role="alert" className="error"><strong>Request failed:</strong> {error} <button disabled={busy} onClick={connect}>Reconnect</button></div>}
         {incidentStorageError&&page!=='incidents'&&<div role="alert" className="error"><strong>Incident history:</strong> {incidentStorageError} Open Incident Replay &amp; Analysis for details.</div>}
         <section className="page-heading"><div><div className="eyebrow">INDUSTRIAL MONITORING / OPERATIONS</div><h1>{activePage.label}</h1><p>{activePage.description}</p></div><div className="page-state"><span className={`connection-dot ${running?'online':'paused'}`}/><span>{status?.finished?'Cycle complete':busy?'Processing':running?'Replay running':'Replay paused'}</span><small>Cycle {status?.cycle_id??'—'}</small></div></section>
 
         {page==='overview'&&<>
-          <section className="metrics overview-metrics"><Metric label="System health" value={systemHealth} sub="API, alerts and live monitor state" kind={systemHealthTone} tourId="system-health"/><Metric label="Observed" value={summary?.observed??'—'} sub="Verified sensor readings" kind="good"/><Metric label="AI inferred" value={summary?.inferred??'—'} sub="Estimates · not observations" kind="warn"/><Metric label="Unavailable" value={summary?.unavailable??'—'} sub="No reliable estimate" kind="bad" tourId="unavailable-count"/><Metric label="Monitoring availability" value={summary?`${usableOutputs}/${sensors.length}`:'—'} sub="Observed + inferred outputs" kind="good" tourId="monitoring-availability"/><Metric label="Python processing" value={finite(latest?.latency_ms)?`${fmt(latest.latency_ms,0)} ms`:'—'} sub="Pipeline latency only"/><Metric label="Critical alerts" value={summary?.critical_alerts??'—'} sub="Current active alerts" kind={summary?.critical_alerts?'bad':''}/></section>
+          <section className={`overview-health-strip ${systemHealthTone}`} data-tour="system-health" aria-live="polite"><div className="overview-health-indicator"><span className="status-dot"/><span><small>OVERALL SYSTEM HEALTH</small><strong>{systemHealth}</strong></span></div><span className="overview-health-context">{health?'API connected':health===null?'Checking API connection':'API unavailable'} · {status?.finished?'Cycle complete':running?'Replay running':'Replay paused'} · Cycle {status?.cycle_id??'—'}</span></section>
+          <section className="metrics overview-metrics"><Metric label="Observed" value={summary?.observed??'—'} sub="Accepted measurements" kind="good"/><Metric label="AI inferred" value={summary?.inferred??'—'} sub="Estimates · not observations" kind="warn"/><Metric label="Unavailable" value={summary?.unavailable??'—'} sub="No reliable estimate" kind="bad" tourId="unavailable-count"/><Metric label="Monitoring availability" value={summary?`${usableOutputs}/${sensors.length}`:'—'} sub="Observed + inferred outputs" kind="good" tourId="monitoring-availability"/><Metric label="Python processing" value={finite(latest?.latency_ms)?`${fmt(latest.latency_ms,0)} ms`:'—'} sub="Backend pipeline only"/><Metric label="Critical alerts" value={summary?.critical_alerts??'—'} sub="Current active alerts" kind={summary?.critical_alerts?'bad':''}/></section>
+          <ReplayWaiting health={health} latest={latest} status={status} running={running} onStart={()=>setRunning(true)} onLearn={startLearning} onDemo={openDemoCenter}/>
           {systemAlert&&<div className="critical-banner"><strong>CRITICAL · {systemAlert.message}</strong><p>{systemAlert.recommendation}</p></div>}
           <div className="section-title"><div><div className="eyebrow">CURRENT SENSOR OUTPUTS</div><h2>Live monitoring</h2></div><button className="text-button" onClick={()=>setPage('sensors')}>Sensor intelligence <span>→</span></button></div>
-          <SensorCards sensors={sensors} latest={latest} selected={selected} onSelect={id=>{setSelected(id);setPage('sensors')}}/>
-          <div className="overview-lower"><section className="panel compact-graph" data-tour="overview-live-graph"><div className="panel-head"><div><div className="eyebrow">LIVE MEASUREMENT HISTORY</div><h3>{selectedMeta?.label||'Sensor'} <small>{selectedMeta?.unit}</small></h3></div><button onClick={()=>setPage('sensors')}>Open details</button></div>{selectedMeta&&<Trace history={history} sensor={selectedMeta} truth={false} total={status?.total_steps||60}/>}</section><section className="panel quick-access" data-tour="overview-quick-access"><div className="eyebrow">QUICK ACCESS</div><h3>Operations workspaces</h3><div className="quick-links">{PAGES.filter(p=>p.id!=='overview').map(p=><button key={p.id} onClick={()=>setPage(p.id)}><NavIcon name={p.icon}/><span><strong>{p.label}</strong><small>{p.description}</small></span><b>→</b></button>)}</div></section></div>
+          <SensorCards sensors={sensors} latest={latest} history={history} selected={selected} transitions={sensorTransitions} onSelect={id=>{setSelected(id);setPage('sensors')}}/>
+          <SystemFlow sensors={sensors} latest={latest} selected={selected} transitions={sensorTransitions} onSelect={setSelected}/>
+          <div className="overview-lower"><section className="panel compact-graph" data-tour="overview-live-graph"><div className="panel-head"><div><div className="eyebrow">LIVE MEASUREMENT HISTORY</div><h3>{selectedMeta?.label||'Sensor'} <small>{selectedMeta?.unit}</small></h3></div><button onClick={()=>setPage('sensors')}>Open details</button></div>{selectedMeta&&<Trace history={history} sensor={selectedMeta} truth={false} total={status?.total_steps||60}/>}</section><ActiveAlerts alerts={alerts} systemAlert={systemAlert} label={label} latest={latest} tourId="overview-critical-summary"/></div>
+          <SystemExplanation health={health} latest={latest} status={status} running={running} sensors={sensors} alerts={alerts} systemAlert={systemAlert} label={label}/>
+          <section className="quick-access compact-quick-access" data-tour="overview-quick-access"><div><div className="eyebrow">QUICK ACCESS</div><h3>Operations workspaces</h3></div><nav className="quick-links" aria-label="Quick access workspaces">{PAGES.filter(p=>p.id!=='overview').map(p=><button key={p.id} aria-label={`Open ${p.label}`} onClick={()=>setPage(p.id)}><NavIcon name={p.icon}/><span><strong>{p.label}</strong></span><b aria-hidden="true">→</b></button>)}</nav></section>
         </>}
 
         {page==='sensors'&&<>
           <div className="sensor-picker" data-tour="sensor-selection"><div><div className="eyebrow">SELECT SENSOR</div><h2>{selectedMeta?.label||'Sensor'} <small>{selectedMeta?.unit}</small></h2></div><select aria-label="Selected sensor" value={selected} onChange={e=>setSelected(e.target.value)}>{sensors.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></div>
-          <SensorCards sensors={sensors} latest={latest} selected={selected} onSelect={setSelected}/>
-          <div className="intelligence-grid"><Comparison latest={latest} history={history} sensors={sensors} selected={selected}/><FusionMap latest={latest} sensors={sensors} selected={selected}/></div>
+          <SensorCards sensors={sensors} latest={latest} history={history} selected={selected} transitions={sensorTransitions} onSelect={setSelected}/>
+          <div className="intelligence-grid"><Comparison latest={latest} history={history} sensors={sensors} selected={selected}/><FusionMap latest={latest} sensors={sensors} selected={selected} supportChanged={sensorTransitions[selected]==='support-change'}/></div>
           <div className="workspace"><section className="panel graph" data-tour="measurement-graph"><div className="panel-head"><div><div className="eyebrow">MEASUREMENT HISTORY</div><h3>{selectedMeta?.label||'Sensor'} <small>{selectedMeta?.unit}</small></h3></div><label className="toggle" data-tour="ground-truth"><input type="checkbox" checked={truth} onChange={e=>setTruth(e.target.checked)}/> Show ground truth</label></div>{selectedMeta&&<Trace history={history} sensor={selectedMeta} truth={truth} total={status?.total_steps||60}/>}<div className="detail-grid"><Metric label="Received value" value={fmt(latest?.measurements?.[selected],4)} sub={selectedMeta?.unit}/><Metric label="Prediction interval" value={decision?.status==='INFERRED'?`${fmt(decision.lower_bound)} – ${fmt(decision.upper_bound)}`:'—'} sub="Empirical; not guaranteed" tourId="uncertainty-interval"/><Metric label="Reconstruction model" value={decision?.model_type||'—'} sub={decision?.quality_flag||'No inference flag'} tourId="reconstruction-model"/></div><div className="support" data-tour="supporting-sensors"><span className="eyebrow">SUPPORTING MODALITIES</span><div>{decision?.supporting_sensors?.length?decision.supporting_sensors.map(s=><Tag key={s} kind="good">{label(s)}</Tag>):<span className="small">No supporting models in use.</span>}</div></div>{truth&&<div className="eval"><h4>Simulation evaluation · evaluation-only ground truth</h4><div className="detail-grid"><Metric label="Recorded actual" value={fmt(evalRow?.actual,4)} sub={selectedMeta?.unit}/><Metric label="Inferred MAE" value={fmt(mae,4)} sub={`${inferred.length} inferred samples`}/><Metric label="Interval coverage" value={finite(coverage)?`${fmt(coverage,1)}%`:'—'} sub={`${covered.length} evaluated intervals`}/></div></div>}</section>
             <div className="sensor-controls"><section className="panel control-panel" data-tour="fault-injection"><div className="eyebrow">SENSOR FAULT CONTROLS</div><h3>{selectedMeta?.label||'Sensor'}</h3><p className="small">Changes affect subsequent replay steps. Fault injection is disabled during guided demo automation.</p><div className="field-row"><select value={fault} onChange={e=>setFault(e.target.value)}>{['missing','noise','frozen','bias'].map(f=><option key={f}>{f}</option>)}</select><button disabled={manualDisabled} onClick={()=>action('/api/fault',{sensor:selected,fault})}>Inject fault</button><button data-tour="sensor-restoration" disabled={manualDisabled} onClick={()=>action('/api/restore',{sensor:selected})}>Restore sensor</button></div><p className="small">Configured fault: {status?.sensor_faults?.[selected]||'—'}</p><hr/><div className="eyebrow">RECALIBRATION STATUS</div><p className="small" data-tour="recalibration">{latest?.calibration_events?.length??0} calibration updates accepted at the latest step. Bias correction on the selected output: {fmt(decision?.bias_correction,4)}. Ground truth is not used by inference.</p></section><NetworkTuning config={config} setConfig={setConfig} status={status} selected={selected} sensorLabel={selectedMeta?.label||selected} disabled={manualDisabled} action={action}/><section className="panel control-panel"><div className="eyebrow">SYSTEM RESTORATION</div><div className="stack" data-tour="sensor-restoration"><button data-tour="sensor-restoration-all" disabled={manualDisabled} onClick={()=>action('/api/restore-all')}>Restore all measurements</button><button disabled={manualDisabled} onClick={()=>action('/api/network/restore-all')}>Restore all network links</button></div></section></div></div>
         </>}
@@ -663,10 +999,40 @@ export default function App(){
           <section className="demo-intro panel" data-tour="demo-controls"><div><div className="eyebrow">PRESENTATION MODE · REAL BACKEND REPLAY</div><h2>{demo?'Guided demonstration in progress':'Show the complete system'}</h2><p>Replay the existing sensor and network failure sequence. Decisions, alerts and measurements below come from the API; no demo output is fabricated.</p></div><button className="primary demo-launch" disabled={disable} onClick={startDemo}>{demo?'Restart guided demo':'▶ Run guided demo'}</button></section>
           <DemoPanel demo={demo} latest={latest} status={status}/>
           {demo&&<div className="demo-progress"><span>DEMONSTRATION PROGRESS</span><strong>{status?.position??0} / {status?.total_steps??60} seconds</strong><div className="progress"><div style={{width:`${100*(status?.position||0)/(status?.total_steps||60)}%`}}/></div><p className="small">Current stage: {status?.finished?'Demo complete':DEMO.filter(p=>p.at<=(latest?.timestamp??-1)).at(-1)?.name||'Normal operation'}</p></div>}
-          <div className="intelligence-grid"><Comparison latest={latest} history={history} sensors={sensors} selected={selected} tourId="demo-comparison"/><FusionMap latest={latest} sensors={sensors} selected={selected}/></div>
+          <div className="intelligence-grid"><Comparison latest={latest} history={history} sensors={sensors} selected={selected} tourId="demo-comparison"/><FusionMap latest={latest} sensors={sensors} selected={selected} supportChanged={sensorTransitions[selected]==='support-change'}/></div>
           <div className="demo-live-grid"><section className="panel graph" data-tour="demo-reconstruction"><div className="panel-head"><div><div className="eyebrow">LIVE RECONSTRUCTION</div><h3>{selectedMeta?.label||'Sensor'} <small>{selectedMeta?.unit}</small></h3></div></div>{selectedMeta&&<Trace history={history} sensor={selectedMeta} truth={truth} total={status?.total_steps||60}/>}</section><ActiveAlerts alerts={alerts} systemAlert={systemAlert} label={label} latest={latest}/></div>
           <section className="panel demo-recovery" data-tour="demo-recovery"><div className="eyebrow">RECOVERY CONFIRMATION</div><h3>Operator events</h3><p className="small">Restoration and recovery are shown only when reported in the API event history.</p><EventHistory events={events.filter(e=>e.event==='RECOVERY_CONFIRMED'||e.event==='RESOLVED')} label={label} latest={latest} decision={decision}/></section>
         </>}
+        {presentationMode&&<PresentationDashboard
+          health={health}
+          latest={latest}
+          status={status}
+          running={running}
+          setRunning={setRunning}
+          disable={disable}
+          step={step}
+          reset={reset}
+          startDemo={startDemo}
+          demo={demo}
+          sensors={sensors}
+          history={history}
+          selected={selected}
+          onSelect={setSelected}
+          transitions={sensorTransitions}
+          truth={truth}
+          alerts={alerts}
+          systemAlert={systemAlert}
+          label={label}
+          selectedMeta={selectedMeta}
+          decision={decision}
+          events={events}
+          systemHealth={systemHealth}
+          systemHealthTone={systemHealthTone}
+          presentationMessage={presentationMessage}
+          onExit={exitPresentation}
+          onFullscreen={toggleFullscreen}
+          fullscreen={fullscreenActive}
+        />}
         <footer>SenseFusion · Research prototype · Recorded hydraulic data with simulated sensor and network faults. Recommendations are troubleshooting guidance, not safety authorization.</footer>
       </main>
     </div>
