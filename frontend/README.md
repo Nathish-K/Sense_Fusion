@@ -9,6 +9,21 @@ Updated React + Vite frontend. No backend changes or additional packages are req
 3. In a separate terminal, `cd frontend`, then `npm install` (if needed) and `npm run dev`.
 4. Open http://127.0.0.1:5173. The API URL defaults to http://127.0.0.1:8000.
 
+## Interactive onboarding
+
+- On the first visit to each page, a spotlight tour automatically covers only that page’s controls and views.
+- **Learn the Concepts** explains the main ideas in beginner-friendly language and can be opened, skipped or restarted independently.
+- **Take Product Tour** starts the complete seven-page walkthrough on demand. Page tours and the full tour can be skipped independently.
+- The spotlight and tooltip move smoothly between real features and keep the tooltip within the viewport. Tours never start or step replay, reset a cycle, inject a fault, or change network settings.
+
+## Incident Replay & Analysis
+
+- Successful simulation step responses are recorded locally in the browser. The recorder keeps a short pre-incident window, groups persistent abnormal conditions, and tracks reported recovery; it does not create mock samples or call the API again.
+- Open **Incident Replay & Analysis** to filter stored records, play snapshots independently of live replay, inspect sensor and network evidence, review recorded alerts, calculate incident-level metrics, and export JSON/CSV or a printable report.
+- Historical replay is read-only and does not pause or change the shared live simulation. The persistent global controls continue to operate live replay.
+- Records use browser IndexedDB, are not synchronized across devices, and are retained for up to 90 days and 100 incidents (active incidents are preserved). Browser storage limits or failures are reported in the interface.
+- Historical values and reports describe recorded dataset replay and simulated conditions; they do not prove a real-world failure. Recommendations remain troubleshooting suggestions, not confirmed diagnoses.
+
 ## Guided demo
 
 Click **Run guided demo**. It resets the selected recording cycle, enables ground-truth evaluation and replays the actual API. Use Pause/Start replay to inspect the current state, or Step +1 while paused. Reset cycle ends the guided mode and restores manual controls.
