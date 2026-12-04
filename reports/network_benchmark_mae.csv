@@ -1,0 +1,10 @@
+scenario,sensor,absolute_error
+Pressure 10%,pressure,0.6668254762545665
+Pressure 100%,pressure,0.4667497663160095
+Pressure 30%,pressure,0.6676169360119253
+Pressure 50%,pressure,0.476319187404355
+Shared 30%,flow,0.16760400843750023
+Shared 30%,motor_power,33.865533371349215
+Shared 30%,pressure,1.0887449297250047
+Shared 30%,temperature,5.089335114642105
+Shared 30%,vibration,0.04348756938421052

@@ -322,7 +322,10 @@ def predict_with_model(
     return info["model"].predict(X)
 
 
-def build_runtime_features(stream):
+def build_runtime_features(
+        stream,
+        support_threshold=80
+        ):
 
     stream = stream.sort_values(
         "timestamp"
@@ -354,7 +357,9 @@ def build_runtime_features(stream):
 
         trusted[sensor] = confirm_health(scores)
 
-        clean = (scores >= 80) & valid
+        clean = (
+            (scores >= support_threshold) & valid
+        )
 
         values = stream[sensor].where(clean)
 
@@ -401,19 +406,29 @@ def build_runtime_features(stream):
     return features, health, trusted, ready
 
 
-def run_fusion_engine(stream):
+
+def run_fusion_engine(
+    stream,
+    support_threshold=80,
+    latest_only=False
+):
 
     stream = stream.sort_values(
         "timestamp"
     ).reset_index(drop=True)
 
     features, health, trusted, ready = (
-        build_runtime_features(stream)
+        build_runtime_features(stream, support_threshold=support_threshold)
     )
 
     outputs = []
+    start_index = (
+    max(0, len(stream) - 1)
+    if latest_only
+    else 0
+)
 
-    for i in range(len(stream)):
+    for i in range(start_index, len(stream)):
 
         row = features.iloc[[i]]
 
@@ -430,6 +445,8 @@ def run_fusion_engine(stream):
                 "lower_bound": None,
                 "upper_bound": None,
                 "supporting_sensors": [],
+                "support_eligible": bool(ready[sensor][i]),
+                "measurement_warning": bool(trusted[sensor][i] and score < 100),
                 "model_type": None
             }
 
@@ -540,7 +557,7 @@ class RecalibrationManager:
         return entry["bias"]
 
 
-def run_recalibrated_engine(stream, manager=None):
+def run_recalibrated_engine(stream, manager=None, latest_only=False):
 
     if manager is None:
         manager = RecalibrationManager()
@@ -560,7 +577,9 @@ def run_recalibrated_engine(stream, manager=None):
 
     audit_log = []
 
-    for i in range(len(stream)):
+    start_index = max(0, len(stream) - 1) if latest_only else 0
+
+    for i in range(start_index, len(stream)):
 
         row = features.iloc[[i]]
 
@@ -647,3 +666,217 @@ def run_recalibrated_engine(stream, manager=None):
                     })
 
     return output, pd.DataFrame(audit_log), manager
+class LiveFusionSession:
+    
+    def __init__(self, enable_recalibration=True):
+        self.pending_calibrations = []
+        self.calibration_delay = 2
+
+        self.manager = RecalibrationManager(
+            alpha=0.2,
+            min_updates=3
+        )
+
+        self.enable_recalibration = enable_recalibration
+
+        self.last_timestamp = -1
+
+        self.previous_status = {}
+
+
+    def process(self, stream):
+
+        stream = stream.sort_values(
+            "timestamp"
+        ).reset_index(drop=True)
+
+        if stream.empty:
+            raise ValueError("Empty sensor stream")
+
+        timestamp = int(
+            stream["timestamp"].iloc[-1]
+        )
+
+        if timestamp != self.last_timestamp + 1:
+            raise ValueError(
+                "Duplicate or out-of-order timestamp"
+            )
+
+        output = run_fusion_engine(
+            stream,
+            support_threshold=100,
+            latest_only=True
+        ).reset_index(drop=True)
+
+        features, health, trusted, ready = (
+            build_runtime_features(
+                stream,
+                support_threshold=100
+            )
+        )
+
+        i = len(stream) - 1
+
+        row = features.iloc[[i]]
+
+        output["base_value"] = output["value"]
+        output["bias_correction"] = 0.0
+
+        calibration_events = []
+        recovery_events = []
+
+        for idx, decision in output.iterrows():
+
+            sensor = decision["sensor"]
+            status = decision["status"]
+
+            available = sorted([
+                s for s in sensors
+                if s != sensor and ready[s][i]
+            ])
+
+            previous = self.previous_status.get(sensor)
+
+            # Detect sensor recovery
+            if (
+                status == "OBSERVED"
+                and previous in ["INFERRED", "UNAVAILABLE"]
+            ):
+
+                recovery_events.append({
+                    "sensor": sensor,
+                    "timestamp": timestamp,
+                    "restored_value": float(
+                        decision["value"]
+                    )
+                })
+
+            self.previous_status[sensor] = status
+
+            if not available:
+                continue
+
+            key = (sensor, tuple(available))
+
+            route = routes[key]
+
+            uncertainty = route["uncertainty"]
+
+            # Apply previously learned correction
+            if status == "INFERRED":
+
+                if (
+                    self.enable_recalibration
+                    and sensor == "temperature"
+                ):
+
+                    bias = self.manager.get_bias(key)
+
+                    prediction = (
+                        float(decision["value"]) + bias
+                    )
+
+                    radius = uncertainty + abs(bias)
+
+                    output.loc[idx, "value"] = prediction
+
+                    output.loc[
+                        idx, "bias_correction"
+                    ] = bias
+
+                    output.loc[
+                        idx, "lower_bound"
+                    ] = prediction - radius
+
+                    output.loc[
+                        idx, "upper_bound"
+                    ] = prediction + radius
+
+            # Learn from trusted healthy observations
+            elif (
+                status == "OBSERVED"
+                and ready[sensor][i]
+                and self.enable_recalibration
+            ):
+
+                predicted = float(
+                    predict_with_model(
+                        row,
+                        sensor,
+                        available,
+                        route["model_type"]
+                    )[0]
+                )
+
+                actual = float(
+                    stream[sensor].iloc[i]
+                )
+
+                self.pending_calibrations.append({
+                    "key": key,
+                    "sensor": sensor,
+                    "timestamp": timestamp,
+                    "actual": actual,
+                    "shadow_prediction": predicted,
+                    "uncertainty": uncertainty,
+                    "supporting_sensors": available.copy()
+                })
+        remaining = []
+
+        for event in self.pending_calibrations:
+
+            involved = [
+                event["sensor"],
+                *event["supporting_sensors"]
+            ]
+
+            still_healthy = all(
+                ready[s][i] and trusted[s][i]
+                for s in involved
+            )
+
+            # Discard potentially contaminated updates
+            if not still_healthy:
+                continue
+
+            age = timestamp - event["timestamp"]
+
+            # Wait for additional healthy readings
+            if age < self.calibration_delay:
+                remaining.append(event)
+                continue
+
+            # Apply verified calibration update
+            updated = self.manager.update(
+                event["key"],
+                event["actual"],
+                event["shadow_prediction"],
+                event["uncertainty"]
+            )
+
+            if updated:
+                state = self.manager.state[event["key"]]
+
+                calibration_events.append({
+                    "sensor": event["sensor"],
+                    "timestamp": event["timestamp"],
+                    "applied_at": timestamp,
+                    "actual": event["actual"],
+                    "shadow_prediction": event["shadow_prediction"],
+                    "error": (
+                        event["actual"]
+                        - event["shadow_prediction"]
+                    ),
+                    "bias": float(state["bias"]),
+                    "updates": int(state["count"]),
+                    "supporting_sensors": event["supporting_sensors"]
+                })
+
+        self.pending_calibrations = remaining
+        self.last_timestamp = timestamp
+
+        return (
+            output,
+            calibration_events,
+            recovery_events
+        )
