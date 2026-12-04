@@ -1,0 +1,40 @@
+# SenseFusion Control Center — v1.1
+
+Updated React + Vite frontend. No backend changes or additional packages are required.
+
+## Run locally
+
+1. Back up your existing frontend, then copy these files into `frontend/` (do not nest the folder).
+2. Keep FastAPI running from the project root: `python -m uvicorn backend.main:app --reload`.
+3. In a separate terminal, `cd frontend`, then `npm install` (if needed) and `npm run dev`.
+4. Open http://127.0.0.1:5173. The API URL defaults to http://127.0.0.1:8000.
+
+## Guided demo
+
+Click **Run guided demo**. It resets the selected recording cycle, enables ground-truth evaluation and replays the actual API. Use Pause/Start replay to inspect the current state, or Step +1 while paused. Reset cycle ends the guided mode and restores manual controls.
+
+| Sample time | Action |
+|---|---|
+| 0s | Normal measurements |
+| 10s | Pressure link drops every packet |
+| 20s | Motor power bias introduced |
+| 32s | Restore measurements and links |
+| 43s | Complete gateway outage |
+| 48s | Restore links and verify recovery |
+
+The sequence is driven by recording sample index rather than wall-clock time. The engine decides actual statuses, support sensors, intervals and alerts; the demo never fabricates outputs. Do not use other API clients or run backend tests simultaneously because the backend has a single shared session. If a request fails, reset the cycle before restarting the demo.
+
+## New features
+
+- Live fusion map highlights only supports reported by the engine for the selected sensor.
+- Raw-only baseline vs SenseFusion output compares received numerical values and usable monitoring outputs; raw availability does not imply trustworthy measurements, and inferred availability does not imply verified accuracy.
+- Offline benchmark panel records previously reported validation metrics, including the shared-network degradation limitation. These metrics are not live results or universal guarantees.
+- Section navigation, compact panels and grouped gateway alerts. Reduced-motion preferences are respected.
+
+All original manual controls, empirical intervals, ground-truth evaluation, network telemetry and event history remain available. Recorded hydraulic data and virtual network timing are simulated replay, not live industrial hardware. Recommendations are troubleshooting guidance, not safety authorization.
+
+## Quick smoke test
+
+Run the guided demo on the first validation cycle. Inspect pressure at 10s, motor power at 20s, restoration at 32s, all sensors unavailable at 43s, and recovery after 48s. Confirm the graph, raw comparison, fusion paths and operator alerts reflect the actual API responses. Reset and confirm manual controls work again. Other cycles may have different detector responses and recovery timing.
+
+The supplied source was checked for JSX syntax; browser integration must be verified on the local running backend.
