@@ -15,7 +15,7 @@ body{background:#0d1720}
 .app-shell.is-collapsed .nav-count{position:absolute;top:2px;right:3px;margin:0;min-width:15px;height:15px;font-size:8px}
 .app-shell.is-collapsed .sidebar-bottom{justify-content:center;flex-wrap:wrap;padding-left:0;padding-right:0}
 .app-shell.is-collapsed .collapse-button{margin:0}
-.sidebar{height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:19px 13px 14px;background:#111c26;border-right:1px solid var(--line);z-index:5}
+.sidebar{height:100vh;position:sticky;top:0;display:flex;flex-direction:column;overflow-y:auto;padding:19px 13px 14px;background:#111c26;border-right:1px solid var(--line);z-index:5}
 .sidebar-brand{display:flex;align-items:center;gap:11px;padding:2px 6px 26px;min-width:0}
 .sidebar-brand .logo{flex:none}
 .brand-copy{display:grid;gap:4px;white-space:nowrap;overflow:hidden}

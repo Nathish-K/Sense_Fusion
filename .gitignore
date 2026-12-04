@@ -1,10 +1,30 @@
+# Python environment
 venv/
 .venv/
 __pycache__/
+*.pyc
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Datasets and trained models
 dataset/raw/
 dataset/processed/
 models/
-.env
-*.pyc
+
+# Frontend
 node_modules/
+frontend/dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE and temporary files
+.vscode/
+.idea/
+*.log
+
+# Release packages
+artifacts/

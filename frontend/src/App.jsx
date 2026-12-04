@@ -3,7 +3,10 @@ import IncidentReplay from './pages/IncidentReplay.jsx';
 import {IncidentRecorder, createRecordingSessionId} from './services/incidentRecorder.js';
 import {deleteIncident as deleteStoredIncident, getIncident as getStoredIncident, listIncidents} from './services/incidentStorage.js';
 
-const API = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const API = (
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.PROD ? '' : 'http://127.0.0.1:8000')
+).replace(/\/$/, '');
 const LEARNING_PROGRESS_KEY = 'sensefusion-learning-complete';
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const fmt = (n, digits=2) => finite(n) ? n.toFixed(digits) : '—';
@@ -851,7 +854,7 @@ export default function App(){
     if(next.page==='incidents'&&['incident-summary-cards','incident-history-table','incident-filters','incident-view','incident-delete','incident-empty-state'].includes(next.target)){
       setSelectedIncident(null);setHistoricalPlaying(false);
     }
-    if(next.requiresIncident&&!selectedIncident){
+    if(next.requiresIncident&&!['incident-view','incident-delete'].includes(next.target)&&!selectedIncident){
       const first=incidents[0];
       if(first)openIncidentRecord(first.id);
     }
