@@ -1,0 +1,61 @@
+name: SenseFusion CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download runtime artifacts
+        run: |
+          mkdir -p artifacts
+          curl -fL --retry 3 \
+            https://github.com/Nathish-K/Sense_Fusion/releases/download/v1.0.0-rc.1/sensefusion-runtime-v1.0.zip \
+            -o artifacts/sensefusion-runtime-v1.0.zip
+
+      - name: Verify SHA-256 checksum
+        run: |
+          echo "1ebc6d6a0a29451a65340be80862a762e433f0bdee773449e976dd08701a5693  artifacts/sensefusion-runtime-v1.0.zip" | sha256sum -c -
+
+      - name: Extract runtime artifacts
+        run: |
+          unzip -q -o artifacts/sensefusion-runtime-v1.0.zip
+
+      - name: Validate Docker configuration
+        run: docker compose config
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start SenseFusion
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Verify API health
+        run: |
+          curl --fail --retry 10 --retry-connrefused \
+            http://127.0.0.1:8080/api/health
+
+      - name: Run API integration tests
+        run: docker compose exec -T backend python -m backend.test_api
+
+      - name: Display container logs
+        if: always()
+        run: docker compose logs --no-color
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
